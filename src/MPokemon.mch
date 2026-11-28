@@ -131,8 +131,9 @@ PROPERTIES
     & DECK3 = [BULBASAUR, GRASS_ENERGY, POTION, GRASS_ENERGY, IVYSAUR, COLORLESS_ENERGY, GRASS_ENERGY, PROFESSOR_RESEARCH, VENUSAUR, GRASS_ENERGY, SNORLAX, GRASS_ENERGY, BULBASAUR, POTION, GRASS_ENERGY, IVYSAUR, COLORLESS_ENERGY, GRASS_ENERGY, BULBASAUR, GRASS_ENERGY, SNORLAX, VENUSAUR, GRASS_ENERGY, POTION, BULBASAUR, COLORLESS_ENERGY, GRASS_ENERGY, IVYSAUR, PROFESSOR_RESEARCH, GRASS_ENERGY]
     & DECK4 : seq(CARDS)
     & DECK4 = [PIKACHU, ELECTRIC_ENERGY, POTION, ELECTRIC_ENERGY, RAICHU, ELECTRIC_ENERGY, PROFESSOR_RESEARCH, ELECTRIC_ENERGY, EEVEE, COLORLESS_ENERGY, PIKACHU, ELECTRIC_ENERGY, JOLTEON, ELECTRIC_ENERGY, RAICHU, POTION, ELECTRIC_ENERGY, PIKACHU, ELECTRIC_ENERGY, PROFESSOR_RESEARCH, EEVEE, ELECTRIC_ENERGY, PIKACHU, ELECTRIC_ENERGY, JOLTEON, RAICHU, ELECTRIC_ENERGY, PROFESSOR_RESEARCH, PIKACHU, ELECTRIC_ENERGY]
-    & !dk.(dk : {DECK1,DECK2,DECK3,DECK4} => size(dk) = DECK_SIZE & ran(dk) /\ BASICS /= {}) //Todo deck é do tamanho do deck size e tem pelo menos 1 basico
+    & !dk.(dk : {DECK1,DECK2,DECK3,DECK4} => dom(dk) = 1..DECK_SIZE & ran(dk) /\ BASICS /= {}) //Todo deck é do tamanho do deck size e tem pelo menos 1 basico
     & !pk . (pk : dom(PRE_EVOLUTION) => MAX_HEALTH(PRE_EVOLUTION(pk)) <= MAX_HEALTH(pk)) // evolucao nunca tem vida menor que a pre
+    & ! dk . (dk : {DECK1, DECK2, DECK3, DECK4} => BASICS /\ ran(dk /|\ HAND_SIZE) /= {}) // Sempre tem um básico entre as primeiras HAND_SIZE cartas
   
 VARIABLES    
     curr_health,
@@ -170,11 +171,13 @@ INVARIANT
     & ! pp . (pp : PLAYERS => points(pp) <= 3)
     & supporter_played : BOOL
     & retreated : BOOL
+    & ! pp . (pp : PLAYERS => size(player_hand(pp)) + size(player_deck(pp)) <= DECK_SIZE) // Soma do deck e da mão nunca é maior que 30
+    & ! ff . (ff : FIELD => size(energy_map(ff)) <= DECK_SIZE -1) // Nunca tem mais de DECK_SIZE - 1 energias em algum lugar do campo (1 básico obrigatório + o resto de cartas no deck como energia)
     
 INITIALISATION
     curr_health := {}
     || field_position := {}
-    || newly_placed := {ff, bb | ff : FIELD & bb = FALSE}
+    || newly_placed := FIELD * {FALSE}
     || energy_map := FIELD * {[]}
     || energy_played := FALSE
     || current_turn := P1
@@ -188,13 +191,12 @@ INITIALISATION
     || retreated := FALSE
     
 OPERATIONS
-    
-
     set_deck (pp, dd) =
     PRE
         pp : PLAYERS 
         & dd : {DECK1, DECK2, DECK3, DECK4}
         & size(player_deck(pp)) < DECK_SIZE
+        & player_hand(pp) = []
         & phase = SHUFFLING
     THEN
         player_deck(pp) := dd
@@ -311,10 +313,7 @@ OPERATIONS
             END
         END
         
-        || IF current_turn = P1 THEN newly_placed := newly_placed <+ {ACTIVE_P1 |-> FALSE, BENCH1_P1 |-> FALSE, BENCH2_P1 |-> FALSE, BENCH3_P1 |-> FALSE} 
-            ELSE newly_placed := newly_placed <+ {ACTIVE_P2 |-> FALSE, BENCH1_P2 |-> FALSE, BENCH2_P2 |-> FALSE, BENCH3_P2 |-> FALSE}
-            END 
-        
+        || newly_placed := newly_placed <+ (PLAYER_FIELD(current_turn) * {FALSE})
         || can_play := TRUE
         || supporter_played := FALSE
         || energy_played := FALSE
@@ -340,7 +339,7 @@ OPERATIONS
             field_position := ({ff} <<| field_position) <+ {act |-> field_position(ff)} // remove do campo a posição do banco que liberou agr e insere o poke no ativo
             || curr_health := ({ff} <<| curr_health) <+ {act |-> curr_health(ff)}
             || energy_map := energy_map <+ {act |-> energy_map(ff), ff |-> []}
-            || newly_placed := newly_placed <+ {act |-> newly_placed(ff), ff |-> FALSE}
+            || newly_placed := (newly_placed <+ {act |-> newly_placed(ff)}) <+ {ff |-> FALSE}
         END
             
     END
@@ -358,7 +357,7 @@ OPERATIONS
         & !cc . ( (cc : CARDS & cc = player_hand(current_turn)(ii)) =>
             (
                 // apenas 1 energia
-                (cc : ENERGY => ff : dom(field_position) & energy_played = FALSE)
+                (cc : ENERGY => ff : dom(field_position) & energy_played = FALSE  & size(energy_map(ff)) < DECK_SIZE - 1)
     
                 // pokemon basico vai para o banco
                 & (cc : BASICS => (ff : BENCH(current_turn) & ff /: dom(field_position)))
