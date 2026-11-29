@@ -1,0 +1,378 @@
+REFINEMENT MPokemon_r_hand_deck
+REFINES MPokemon_r_non_determinism
+    
+DEFINITIONS
+    HAND_WITHOUT(pp, ii) == player_hand_arr <+ {ppp, iii, cc | ppp = pp & iii : ii..(player_hand_len(pp) - 1) & cc = player_hand_arr(ppp, iii + 1)}
+
+VARIABLES    
+    curr_health,
+    field_position,
+    newly_placed,
+    energy_map,
+    energy_played,
+    current_turn,
+    points,
+    can_play,
+    game_ended,
+    phase,
+    supporter_played,
+    retreated,
+    player_deck_arr,
+    player_deck_len,
+    player_hand_arr,
+    player_hand_len
+    
+INVARIANT
+    player_deck_arr : PLAYERS * (1..DECK_SIZE) --> CARDS
+    & player_deck_len : PLAYERS --> 0..DECK_SIZE
+    & player_hand_arr : PLAYERS * (1..DECK_SIZE) --> CARDS
+    & player_hand_len : PLAYERS --> 0..DECK_SIZE
+    & ! pp . (pp : PLAYERS => dom(player_deck(pp)) = 1..player_deck_len(pp))
+    & ! (pp, ii) . (pp : PLAYERS & ii : 1..player_deck_len(pp) => player_deck(pp)(ii) = player_deck_arr(pp, ii))
+    & ! pp . (pp : PLAYERS => dom(player_hand(pp)) = 1..player_hand_len(pp))
+    & ! (pp, ii) . (pp : PLAYERS & ii : 1..player_hand_len(pp) => player_hand(pp)(ii) = player_hand_arr(pp, ii))
+    
+INITIALISATION
+    curr_health := {}
+    || field_position := {}
+    || newly_placed := FIELD * {FALSE}
+    || energy_map := FIELD * {[]}
+    || energy_played := FALSE
+    || current_turn := P1
+    || can_play := TRUE
+    || game_ended := FALSE
+    || phase := SHUFFLING
+    || points := {P1 |-> 0, P2 |-> 0}
+    || supporter_played := FALSE
+    || retreated := FALSE
+   
+    || player_deck_arr := PLAYERS * (1..DECK_SIZE) * {PIKACHU}
+    || player_hand_arr := PLAYERS * (1..DECK_SIZE) * {PIKACHU}
+    || player_deck_len := PLAYERS * {0}
+    || player_hand_len := PLAYERS * {0}
+
+OPERATIONS
+    set_deck (pp, ii) =
+    PRE
+        pp : PLAYERS 
+        & ii : 1..4
+        & player_deck_len(pp) < DECK_SIZE
+        & player_hand_len(pp) = 0
+        & phase = SHUFFLING
+    THEN
+        player_deck_arr := player_deck_arr <+ {ppp, iii, cc | ppp = pp & iii : 1..DECK_SIZE & cc = DECKS(ii)(iii)}
+        || player_deck_len(pp) := DECK_SIZE
+    END
+    ;
+
+    
+    vv <-- victory(pp) =
+    PRE
+        pp : PLAYERS
+        & (points(pp) >= 3 //Player fez 3 pontos
+           //Adversario não pode mais comprar carta
+           or (pp = current_turn & player_deck_len(OPPONENT(pp)) = 0)
+           //Adversario não tem mais pokemons no campo
+           or (dom(field_position) /\ PLAYER_FIELD(OPPONENT(pp)) = {})
+       )
+       & game_ended = FALSE
+       & phase = PLAYING
+    THEN
+        game_ended := TRUE
+        || vv := pp
+    END
+    ;
+
+    
+    shuffle_decks = 
+    PRE
+        phase = SHUFFLING
+        & player_deck_len(P1) = DECK_SIZE
+        & player_deck_len(P2) = DECK_SIZE
+    THEN
+        player_hand_arr := player_hand_arr <+ {pp, ii, cc | 
+            pp : PLAYERS
+            & ii : 1..HAND_SIZE
+            & cc = player_deck_arr(pp, ii)
+        }
+        || player_deck_arr := player_deck_arr <+ {pp, ii, cc | 
+            pp : PLAYERS
+            & ii : 1..(DECK_SIZE - HAND_SIZE)
+            & cc = player_deck_arr(pp, ii + HAND_SIZE)
+        }
+        || player_hand_len := PLAYERS * {HAND_SIZE}
+        || player_deck_len := PLAYERS * {DECK_SIZE - HAND_SIZE}
+        || phase := PLACING_ACTIVE 
+    END
+    ;
+
+    
+    place_active(pp, ii) =
+    PRE
+        pp : PLAYERS
+        & ii : 1..player_hand_len(pp)
+        & player_hand_arr(pp, ii) : BASICS //Pokemon basico
+        & phase = PLACING_ACTIVE
+        & ACTIVE(pp) /: dom(field_position) //Não pode já ter escolhido
+    THEN
+        field_position(ACTIVE(pp)) := player_hand_arr(pp, ii)
+        || curr_health(ACTIVE(pp)) := MAX_HEALTH(player_hand_arr(pp, ii)) 
+        || player_hand_arr := HAND_WITHOUT(pp, ii)
+        || player_hand_len(pp) := player_hand_len(pp) - 1
+        || newly_placed(ACTIVE(pp)) := TRUE 
+    END
+    ;
+
+    
+    finish_setup =
+    PRE
+        phase = PLACING_ACTIVE
+        & ACTIVE(P1) : dom(field_position)
+        & ACTIVE(P2) : dom(field_position)
+    THEN
+        phase := PLAYING
+    END
+    ;
+
+    
+    end_turn =
+    PRE
+        //Adversario ainda tem carta para comprar
+        player_deck_len(OPPONENT(current_turn)) > 0
+        //Adversario tem que escolher um novo pokemon para colocar como ativo
+        & ACTIVE(OPPONENT(current_turn)) : dom(field_position)
+        //Jogador não ganhou por pontos
+        & points(current_turn) < 3
+        & game_ended = FALSE
+        & phase = PLAYING
+    THEN
+        LET opponent, idx
+        BE opponent = OPPONENT(current_turn) & idx = 1 // Sempre vai comprar a próxima carta do deck 
+        IN
+            current_turn := opponent
+            || player_hand_arr := player_hand_arr <+ {(opponent, (player_hand_len(opponent) + 1)) |-> player_deck_arr(opponent, idx)}   
+            || player_hand_len := player_hand_len <+ {opponent |-> player_hand_len(opponent) + 1}
+            || player_deck_arr := player_deck_arr <+ {pp, ii, cc | pp = opponent & ii : 1..(player_deck_len(opponent) - 1) & cc = player_deck_arr(pp, ii + 1)}
+            || player_deck_len := player_deck_len <+ {opponent |-> player_deck_len(opponent) - 1}
+        END
+        
+        || newly_placed := newly_placed <+ (PLAYER_FIELD(current_turn) * {FALSE})
+        || can_play := TRUE
+        || supporter_played := FALSE
+        || energy_played := FALSE
+        || retreated := FALSE
+    END
+    ;
+
+    
+    replace_active(ff) =
+    PRE
+        //Tem que ter um pokemon no espaço no banco que ele quer colocar como ativo
+        ff: FIELD
+        & ff : (BENCH(OPPONENT(current_turn)))
+        & ff : dom(field_position)
+        //Não tem ninguem no ativo
+        & ACTIVE(OPPONENT(current_turn)) /: dom(field_position) 
+        //Só acontece depois de um ataque, então ninguem pode jogar pelo resto desse turno
+        & can_play = FALSE
+        & game_ended = FALSE
+        & phase = PLAYING
+    THEN
+        LET act BE act = ACTIVE(OPPONENT(current_turn)) 
+        IN
+            field_position := ({ff} <<| field_position) <+ {act |-> field_position(ff)} // remove do campo a posição do banco que liberou agr e insere o poke no ativo
+            || curr_health := ({ff} <<| curr_health) <+ {act |-> curr_health(ff)}
+            || energy_map := energy_map <+ {act |-> energy_map(ff), ff |-> []}
+            || newly_placed := (newly_placed <+ {act |-> newly_placed(ff)}) <+ {ff |-> FALSE}
+        END
+            
+    END
+    ;
+
+    
+    play_card(ii, ff) = //Jogar carta pela posição na mão
+    PRE
+        ii : 1..player_hand_len(current_turn)
+        & ff : FIELD
+        & ff : PLAYER_FIELD(current_turn)
+        & can_play = TRUE
+        & game_ended = FALSE
+        & phase = PLAYING
+        & !cc . ( (cc : CARDS & cc = player_hand_arr(current_turn, ii)) =>
+            (
+                // apenas 1 energia
+                (cc : ENERGY => ff : dom(field_position) & energy_played = FALSE  & size(energy_map(ff)) < DECK_SIZE - 1)
+    
+                // pokemon basico vai para o banco
+                & (cc : BASICS => (ff : BENCH(current_turn) & ff /: dom(field_position)))
+    
+                // pra poder evoluir tem que ser a pré e não pode ter sido recém jogado
+                & (cc : dom(PRE_EVOLUTION) => (ff : dom(field_position) & field_position(ff) = PRE_EVOLUTION(cc) & newly_placed(ff) = FALSE))
+    
+                & (cc = POTION => (ff : dom(field_position) & curr_health(ff) < MAX_HEALTH(field_position(ff))))
+    
+                // prof research não tem alvo (aí por isso foi colocado ACTIVE pra ser um dummy) e o deck é não vazio
+                & (cc = PROFESSOR_RESEARCH => (ff = ACTIVE(current_turn) & player_deck_len(current_turn) > 0))
+    
+                // apenas 1 supporter por turno
+                & (cc : SUPPORTER => supporter_played = FALSE)
+            ))
+    THEN
+        LET cc BE
+            cc = player_hand_arr(current_turn, ii)
+        IN
+            IF cc : ENERGY THEN
+                energy_map(ff) := energy_map(ff) <- ENERGY_TYPE(cc)
+                || player_hand_arr := HAND_WITHOUT(current_turn, ii)
+                || player_hand_len(current_turn) := player_hand_len(current_turn) - 1
+                || energy_played := TRUE 
+            ELSIF cc : BASICS THEN // basico
+                field_position(ff) := cc
+                || curr_health(ff) := MAX_HEALTH(cc)
+                || newly_placed(ff) := TRUE
+                || player_hand_arr := HAND_WITHOUT(current_turn, ii)
+                || player_hand_len(current_turn) := player_hand_len(current_turn) - 1
+            ELSIF cc : dom(PRE_EVOLUTION) THEN
+                field_position(ff) := cc
+                || curr_health(ff) := curr_health(ff) + (MAX_HEALTH(cc) - MAX_HEALTH(field_position(ff))) // mantem dano na evolução
+                || newly_placed(ff) := TRUE
+                || player_hand_arr := HAND_WITHOUT(current_turn, ii)
+                || player_hand_len(current_turn) := player_hand_len(current_turn) - 1
+            ELSIF cc = POTION THEN
+                curr_health(ff) := min({curr_health(ff) + 50, MAX_HEALTH(field_position(ff))})
+                || supporter_played := TRUE
+                || player_hand_arr := HAND_WITHOUT(current_turn, ii)
+                || player_hand_len(current_turn) := player_hand_len(current_turn) - 1
+            ELSE /// professor carvo
+                IF 
+                    player_deck_len(current_turn) >= 2 
+                THEN
+                    LET i2, jj, hand_without
+                    BE 
+                        i2 = 1 
+                        & jj = 2 // Pega sempre as duas primeiras
+                        & hand_without = HAND_WITHOUT(current_turn, ii)
+                    IN
+                        player_hand_arr := hand_without <+ { 
+                            (current_turn, player_hand_len(current_turn)) |-> player_deck_arr(current_turn, i2),
+                            (current_turn, player_hand_len(current_turn) + 1) |-> player_deck_arr(current_turn, jj)
+                        }
+                        || player_deck_arr := player_deck_arr <+ { pp, iii, ccc |
+                            pp = current_turn
+                            & iii : 1..(player_deck_len(current_turn) - 2)
+                            & ccc = player_deck_arr(pp, iii + 2)
+                        }
+                        || player_deck_len(current_turn) := player_deck_len(current_turn) - 2
+                        || player_hand_len(current_turn) := player_hand_len(current_turn) + 1
+                        || supporter_played := TRUE
+                    END
+                ELSIF
+                    player_deck_len(current_turn) = 1
+                THEN
+                    player_hand_arr := HAND_WITHOUT(current_turn, ii) <+ {
+                        (current_turn, (player_hand_len(current_turn) + 1)) |-> player_deck_arr(current_turn, 1)
+                    }   
+                    || player_hand_len := player_hand_len <+ {
+                        current_turn |-> player_hand_len(current_turn) + 1
+                    }
+                    || player_deck_arr := player_deck_arr <+ {pp, iii, ccc | 
+                        pp = current_turn 
+                        & iii : 1..(player_deck_len(current_turn) - 1) 
+                        & ccc = player_deck_arr(pp, iii + 1)
+                    }
+                    || player_deck_len(current_turn) := 0
+                    || supporter_played := TRUE
+                ELSE
+                    player_hand_arr := HAND_WITHOUT(current_turn, ii)
+                    || supporter_played := TRUE
+                END
+            END
+        END
+    END
+    ;
+
+
+    
+    attack =
+    PRE
+        // pode jogar e nao acabou
+        can_play = TRUE
+        & game_ended = FALSE
+        & phase = PLAYING
+        & points(current_turn) < 3
+        // oponente tem pokemon ativo
+        & ACTIVE(OPPONENT(current_turn)) : dom(field_position)
+        // tem pokemon ativo
+        & ACTIVE(current_turn) : dom(field_position)
+        // tem quantidade de energia do tipo suficiente 
+        & card( energy_map(ACTIVE(current_turn)) |> {POKEMON_TYPE(field_position(ACTIVE(current_turn)))} ) >=          
+                                                            ATTACK_COST(field_position(ACTIVE(current_turn)))
+    THEN
+        can_play := FALSE
+        || LET act, def
+        BE 
+            act = ACTIVE(current_turn)
+            & def = ACTIVE(OPPONENT(current_turn))
+        IN
+             LET dmg BE
+               dmg = DAMAGE(field_position(act)) *
+                     (1 + card(WEAKNESS /\ {POKEMON_TYPE(field_position(def)) |-> POKEMON_TYPE(field_position(act))})) // 1 se for neutro, 2 se for super efetivo
+           IN
+               IF dmg >= curr_health(def) THEN
+                   field_position := {def} <<| field_position
+                   || curr_health := {def} <<| curr_health
+                   || energy_map(def) := []
+                   || newly_placed(def) := FALSE
+                   || points(current_turn) := points(current_turn) + 1
+               ELSE
+                   curr_health := curr_health <+ {def |-> (curr_health(def) - dmg)}
+               END
+           END
+        END
+     END
+     ;
+
+     
+    retreat(ff) =
+    PRE
+        ff : FIELD
+        & ACTIVE(current_turn) : dom(field_position)
+        & ff : dom(field_position)
+        & ff : BENCH(current_turn)
+        & can_play = TRUE
+        & game_ended = FALSE
+        & retreated = FALSE
+        & phase = PLAYING
+        & size(energy_map(ACTIVE(current_turn))) >= RETREAT_COST(field_position(ACTIVE(current_turn)))
+    THEN
+        retreated := TRUE
+        // colocar o pokemon no banco selecionado
+        || LET act BE act = ACTIVE(current_turn) IN
+
+            // troca as posições
+            field_position := field_position <+ {
+                act |-> field_position(ff),
+                ff  |-> field_position(act)
+            }
+            
+            // troca a vida
+            || curr_health := curr_health <+ {
+                act |-> curr_health(ff),
+                ff  |-> curr_health(act)
+            }
+            
+            // troca regra de evolução
+            || newly_placed := newly_placed <+ {
+                act |-> newly_placed(ff),
+                ff |-> newly_placed(act)
+            }
+            
+            // troca as energias e retira as ultimas energias jogadas
+            || energy_map := energy_map <+ {
+                ff |-> (energy_map(act) /|\ (size(energy_map(act)) - RETREAT_COST(field_position(act)))),
+                act |-> energy_map(ff)
+            }
+        END
+    END
+
+ END

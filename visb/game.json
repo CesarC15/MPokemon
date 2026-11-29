@@ -444,7 +444,7 @@
       "event": "set_deck",
       "predicates": [
         "pp = P1",
-        "dd = DECK%0"
+        "ii = %0"
       ],
       "items": [
         {
@@ -469,7 +469,7 @@
       "event": "set_deck",
       "predicates": [
         "pp = P2",
-        "dd = DECK%0"
+        "ii = %0"
       ],
       "items": [
         {

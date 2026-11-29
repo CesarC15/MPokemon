@@ -38,15 +38,15 @@ INITIALISATION
     
 
 OPERATIONS
-    set_deck (pp, dd) =
+    set_deck (pp, ii) =
     PRE
         pp : PLAYERS 
-        & dd : {DECK1, DECK2, DECK3, DECK4}
+        & ii : 1..4
         & size(player_deck(pp)) < DECK_SIZE
         & player_hand(pp) = []
         & phase = SHUFFLING
     THEN
-        player_deck(pp) := dd
+        player_deck(pp) := DECKS(ii)
     END
     ;
     

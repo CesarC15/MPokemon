@@ -50,7 +50,8 @@ CONSTANTS
     DECK1,
     DECK2,
     DECK3,
-    DECK4
+    DECK4,
+    DECKS
     
 PROPERTIES
     POKEMON = {CHARMANDER, CHARMELEON, CHARIZARD,
@@ -81,7 +82,8 @@ PROPERTIES
     & DECK_SIZE : NAT1
     & HAND_SIZE = 5
     & DECK_SIZE = 30
-    & DECK_SIZE >= HAND_SIZE   
+    & DECK_SIZE >= HAND_SIZE
+    & DECKS : 1..4 >-> seq(CARDS)
     & MAX_HEALTH = {CHARMANDER |-> 60, CHARMELEON |-> 90, CHARIZARD |-> 150,
                   SQUIRTLE |-> 60, WARTORTLE |-> 90, BLASTOISE |-> 150,
                   BULBASAUR |-> 60, IVYSAUR |-> 90, VENUSAUR |-> 160,
@@ -131,9 +133,10 @@ PROPERTIES
     & DECK3 = [BULBASAUR, GRASS_ENERGY, POTION, GRASS_ENERGY, IVYSAUR, COLORLESS_ENERGY, GRASS_ENERGY, PROFESSOR_RESEARCH, VENUSAUR, GRASS_ENERGY, SNORLAX, GRASS_ENERGY, BULBASAUR, POTION, GRASS_ENERGY, IVYSAUR, COLORLESS_ENERGY, GRASS_ENERGY, BULBASAUR, GRASS_ENERGY, SNORLAX, VENUSAUR, GRASS_ENERGY, POTION, BULBASAUR, COLORLESS_ENERGY, GRASS_ENERGY, IVYSAUR, PROFESSOR_RESEARCH, GRASS_ENERGY]
     & DECK4 : seq(CARDS)
     & DECK4 = [PIKACHU, ELECTRIC_ENERGY, POTION, ELECTRIC_ENERGY, RAICHU, ELECTRIC_ENERGY, PROFESSOR_RESEARCH, ELECTRIC_ENERGY, EEVEE, COLORLESS_ENERGY, PIKACHU, ELECTRIC_ENERGY, JOLTEON, ELECTRIC_ENERGY, RAICHU, POTION, ELECTRIC_ENERGY, PIKACHU, ELECTRIC_ENERGY, PROFESSOR_RESEARCH, EEVEE, ELECTRIC_ENERGY, PIKACHU, ELECTRIC_ENERGY, JOLTEON, RAICHU, ELECTRIC_ENERGY, PROFESSOR_RESEARCH, PIKACHU, ELECTRIC_ENERGY]
-    & !dk.(dk : {DECK1,DECK2,DECK3,DECK4} => dom(dk) = 1..DECK_SIZE & ran(dk) /\ BASICS /= {}) //Todo deck é do tamanho do deck size e tem pelo menos 1 basico
+    & DECKS = {1 |-> DECK1, 2 |-> DECK2, 3 |-> DECK3, 4 |-> DECK4}
+    & !dk.(dk : ran(DECKS) => dom(dk) = 1..DECK_SIZE & ran(dk) /\ BASICS /= {}) //Todo deck é do tamanho do deck size e tem pelo menos 1 basico
     & !pk . (pk : dom(PRE_EVOLUTION) => MAX_HEALTH(PRE_EVOLUTION(pk)) <= MAX_HEALTH(pk)) // evolucao nunca tem vida menor que a pre
-    & ! dk . (dk : {DECK1, DECK2, DECK3, DECK4} => BASICS /\ ran(dk /|\ HAND_SIZE) /= {}) // Sempre tem um básico entre as primeiras HAND_SIZE cartas
+    & ! dk . (dk : ran(DECKS) => BASICS /\ ran(dk /|\ HAND_SIZE) /= {}) // Sempre tem um básico entre as primeiras HAND_SIZE cartas
   
 VARIABLES    
     curr_health,
@@ -191,15 +194,15 @@ INITIALISATION
     || retreated := FALSE
     
 OPERATIONS
-    set_deck (pp, dd) =
+    set_deck (pp, ii) =
     PRE
         pp : PLAYERS 
-        & dd : {DECK1, DECK2, DECK3, DECK4}
+        & ii : 1..4
         & size(player_deck(pp)) < DECK_SIZE
         & player_hand(pp) = []
         & phase = SHUFFLING
     THEN
-        player_deck(pp) := dd
+        player_deck(pp) := DECKS(ii)
     END
     ;
     
