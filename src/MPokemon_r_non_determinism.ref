@@ -1,4 +1,4 @@
-REFINEMENT MPokemon_r_nao_determinismo
+REFINEMENT MPokemon_r_non_determinism
 REFINES MPokemon
     
 VARIABLES    
@@ -16,6 +16,9 @@ VARIABLES
     phase,
     supporter_played,
     retreated
+    
+INVARIANT
+    (phase = SHUFFLING) => ! pp . (pp : PLAYERS => player_deck(pp) : {[], DECK1, DECK2, DECK3, DECK4})
 
 INITIALISATION
     curr_health := {}
