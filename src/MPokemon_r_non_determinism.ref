@@ -1,6 +1,29 @@
 REFINEMENT MPokemon_r_non_determinism
 REFINES MPokemon
-    
+
+ABSTRACT_CONSTANTS
+    POKEMON,
+    BASICS,
+    ENERGY,
+    SUPPORTER,
+    MAX_HEALTH,
+    PRE_EVOLUTION,
+    POKEMON_TYPE,
+    WEAKNESS,
+    DAMAGE,
+    ATTACK_COST,
+    RETREAT_COST,
+    PLAYER_FIELD,
+    ACTIVE,
+    BENCH,
+    ENERGY_TYPE,
+    OPPONENT,
+    DECK1,
+    DECK2,
+    DECK3,
+    DECK4,
+    DECKS
+
 VARIABLES    
     curr_health,
     field_position,
