@@ -190,7 +190,7 @@ OPERATIONS
             || field_health := field_health <+ {act |-> field_health(ff), ff |-> 0}
             || newly_placed := newly_placed <+ {act |-> newly_placed(ff), ff |-> FALSE}
             || energy_count := energy_count <+ {act |-> energy_count(ff), ff |-> 0}
-            || energy_arr := energy_arr <+ { f, k, e | f = act & k : 1..energy_count(ff) & e = energy_arr(ff, k) }
+            || energy_arr := energy_arr <+ { fff, kk, ee | fff = act & kk : 1..energy_count(ff) & ee = energy_arr(ff, kk) }
         END
     END
     ;
