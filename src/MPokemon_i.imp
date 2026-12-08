@@ -141,7 +141,10 @@ LOCAL_OPERATIONS
     PRE pk : CARDS THEN res :: BOOL END;
 
     res <-- get_is_evolution(pk) =
-    PRE pk : CARDS THEN res :: BOOL END
+    PRE pk : CARDS THEN res :: BOOL END;
+
+    res <-- get_pre_evolution(pk) =
+    PRE pk : CARDS THEN res :: CARDS END
 
 OPERATIONS
     res <-- get_card_health(pk) =
@@ -227,8 +230,23 @@ OPERATIONS
         END
     END;
 
-    set_deck(pp, ii) =
+    res <-- get_pre_evolution(pk) =
     BEGIN
+        IF pk = CHARMELEON THEN res := CHARMANDER
+        ELSIF pk = CHARIZARD THEN res := CHARMELEON
+        ELSIF pk = WARTORTLE THEN res := SQUIRTLE
+        ELSIF pk = BLASTOISE THEN res := WARTORTLE
+        ELSIF pk = IVYSAUR THEN res := BULBASAUR
+        ELSIF pk = VENUSAUR THEN res := IVYSAUR
+        ELSIF pk = RAICHU THEN res := PIKACHU
+        ELSIF pk = VAPOREON or pk = FLAREON or pk = JOLTEON THEN res := EEVEE
+        ELSE res := pk
+        END
+    END;
+
+    set_deck(pp, ii) =
+    /* PRE: ii : 1..4 & deck(pp) ainda nao carregado & mao vazia & fase SHUFFLING */
+    IF ii >= 1 & ii <= 4 & player_deck_len(pp) < DECK_SIZE & player_hand_len(pp) = 0 & phase = SHUFFLING THEN
         IF ii = 1 THEN
             player_deck_arr(pp, 1) := CHARMANDER; player_deck_arr(pp, 2) := FIRE_ENERGY;
             player_deck_arr(pp, 3) := POTION; player_deck_arr(pp, 4) := FIRE_ENERGY;
@@ -299,14 +317,36 @@ OPERATIONS
     ;
 
     vv <-- victory(pp) =
-    BEGIN
-        game_ended := TRUE;
-        vv := pp
+    /* PRE: (points(pp) >= 3 or (pp = current_turn & baralho do oponente vazio) or oponente sem Pokemon)
+            & game_ended = FALSE & phase = PLAYING */
+    VAR opp, no_pk IN
+        IF pp = P1 THEN
+            opp := P2;
+            IF has_pokemon(ACTIVE_P2) = FALSE & has_pokemon(BENCH1_P2) = FALSE & has_pokemon(BENCH2_P2) = FALSE & has_pokemon(BENCH3_P2) = FALSE THEN
+                no_pk := TRUE
+            ELSE
+                no_pk := FALSE
+            END
+        ELSE
+            opp := P1;
+            IF has_pokemon(ACTIVE_P1) = FALSE & has_pokemon(BENCH1_P1) = FALSE & has_pokemon(BENCH2_P1) = FALSE & has_pokemon(BENCH3_P1) = FALSE THEN
+                no_pk := TRUE
+            ELSE
+                no_pk := FALSE
+            END
+        END;
+        IF game_ended = FALSE & phase = PLAYING &
+           (points(pp) >= 3 or (pp = current_turn & player_deck_len(opp) = 0) or no_pk = TRUE) THEN
+            game_ended := TRUE;
+            vv := pp
+        END
     END
     ;
 
     shuffle_decks =
+    /* PRE: phase = SHUFFLING & os dois baralhos carregados (30 cartas) */
     VAR kk, lim, idx, c_tmp IN
+      IF phase = SHUFFLING & player_deck_len(P1) = DECK_SIZE & player_deck_len(P2) = DECK_SIZE THEN
         kk := 1;
         WHILE kk <= HAND_SIZE DO
             c_tmp := player_deck_arr(P1, kk);
@@ -340,60 +380,77 @@ OPERATIONS
         player_deck_len(P1) := DECK_SIZE - HAND_SIZE;
         player_deck_len(P2) := DECK_SIZE - HAND_SIZE;
         phase := PLACING_ACTIVE
+      END
     END
     ;
 
     place_active(pp, ii) =
-    VAR act, pk, hp_val, h_len, kk, idx, next_c IN
+    /* PRE: ii na mao & carta basica & phase = PLACING_ACTIVE & ativo de pp ainda vazio */
+    VAR act, pk, b_ba, hp_val, h_len, kk, idx, next_c IN
         IF pp = P1 THEN
             act := ACTIVE_P1
         ELSE
             act := ACTIVE_P2
         END;
-        pk := player_hand_arr(pp, ii);
-        hp_val <-- get_card_health(pk);
-        has_pokemon(act) := TRUE;
-        field_pokemon(act) := pk;
-        field_health(act) := hp_val;
-        newly_placed(act) := TRUE;
+        IF ii >= 1 & ii <= player_hand_len(pp) & phase = PLACING_ACTIVE & has_pokemon(act) = FALSE THEN
+            pk := player_hand_arr(pp, ii);
+            b_ba <-- get_is_basic(pk);
+            IF b_ba = TRUE THEN
+                hp_val <-- get_card_health(pk);
+                has_pokemon(act) := TRUE;
+                field_pokemon(act) := pk;
+                field_health(act) := hp_val;
+                newly_placed(act) := TRUE;
 
-        h_len := player_hand_len(pp);
-        kk := ii;
-        WHILE kk < h_len DO
-            idx := kk + 1;
-            next_c := player_hand_arr(pp, idx);
-            player_hand_arr(pp, kk) := next_c;
-            kk := kk + 1
-        INVARIANT
-            kk : ii..h_len
-        VARIANT
-            h_len - kk
-        END;
-        player_hand_len(pp) := h_len - 1
+                h_len := player_hand_len(pp);
+                kk := ii;
+                WHILE kk < h_len DO
+                    idx := kk + 1;
+                    next_c := player_hand_arr(pp, idx);
+                    player_hand_arr(pp, kk) := next_c;
+                    kk := kk + 1
+                INVARIANT
+                    kk : ii..h_len
+                VARIANT
+                    h_len - kk
+                END;
+                player_hand_len(pp) := h_len - 1
+            END
+        END
     END
     ;
 
     finish_setup =
-    BEGIN
+    /* PRE: phase = PLACING_ACTIVE & os dois ativos colocados */
+    IF phase = PLACING_ACTIVE & has_pokemon(ACTIVE_P1) = TRUE & has_pokemon(ACTIVE_P2) = TRUE THEN
         phase := PLAYING
     END
     ;
 
     end_turn =
-    VAR opp, kk, lim, idx, h_len, d_len, top_c, next_c IN
+    /* PRE: baralho do oponente > 0 & ativo do oponente presente & points(current_turn) < 3
+            & game_ended = FALSE & phase = PLAYING */
+    VAR opp, oact, kk, lim, idx, h_len, d_len, top_c, next_c IN
         IF current_turn = P1 THEN
             opp := P2;
-            newly_placed(ACTIVE_P1) := FALSE;
-            newly_placed(BENCH1_P1) := FALSE;
-            newly_placed(BENCH2_P1) := FALSE;
-            newly_placed(BENCH3_P1) := FALSE
+            oact := ACTIVE_P2
         ELSE
             opp := P1;
-            newly_placed(ACTIVE_P2) := FALSE;
-            newly_placed(BENCH1_P2) := FALSE;
-            newly_placed(BENCH2_P2) := FALSE;
-            newly_placed(BENCH3_P2) := FALSE
+            oact := ACTIVE_P1
         END;
+        IF game_ended = FALSE & phase = PLAYING & points(current_turn) < 3 &
+           player_deck_len(opp) > 0 & has_pokemon(oact) = TRUE THEN
+            IF current_turn = P1 THEN
+                newly_placed(ACTIVE_P1) := FALSE;
+                newly_placed(BENCH1_P1) := FALSE;
+                newly_placed(BENCH2_P1) := FALSE;
+                newly_placed(BENCH3_P1) := FALSE
+            ELSE
+                newly_placed(ACTIVE_P2) := FALSE;
+                newly_placed(BENCH1_P2) := FALSE;
+                newly_placed(BENCH2_P2) := FALSE;
+                newly_placed(BENCH3_P2) := FALSE
+            END;
 
         h_len := player_hand_len(opp);
         d_len := player_deck_len(opp);
@@ -421,16 +478,23 @@ OPERATIONS
         supporter_played := FALSE;
         energy_played := FALSE;
         retreated := FALSE
+      END
     END
     ;
 
     replace_active(ff) =
-    VAR act, f_pk, f_hp, f_np, f_ec, kk, lim, en_t IN
+    /* PRE: ff e banco do oponente com Pokemon & ativo do oponente vazio & can_play = FALSE
+            & game_ended = FALSE & phase = PLAYING */
+    VAR act, bench_ok, f_pk, f_hp, f_np, f_ec, kk, lim, en_t IN
         IF current_turn = P1 THEN
-            act := ACTIVE_P2
+            act := ACTIVE_P2;
+            IF ff = BENCH1_P2 or ff = BENCH2_P2 or ff = BENCH3_P2 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
         ELSE
-            act := ACTIVE_P1
+            act := ACTIVE_P1;
+            IF ff = BENCH1_P1 or ff = BENCH2_P1 or ff = BENCH3_P1 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
         END;
+        IF bench_ok = TRUE & has_pokemon(ff) = TRUE & has_pokemon(act) = FALSE &
+           can_play = FALSE & game_ended = FALSE & phase = PLAYING THEN
         f_pk := field_pokemon(ff);
         f_hp := field_health(ff);
         f_np := newly_placed(ff);
@@ -457,16 +521,70 @@ OPERATIONS
         VARIANT
             DECK_SIZE - kk
         END
+      END
     END
     ;
 
     play_card(ii, ff) =
-    VAR cc, pk_f, b_en, b_ba, b_ev, ec, e_tp, h_len, d_len, hp_new, hp_old, hp_cur, hp_tmp, c1, c2, kk, lim, idx, next_c IN
-        cc := player_hand_arr(current_turn, ii);
-        b_en <-- get_is_energy(cc);
-        b_ba <-- get_is_basic(cc);
-        b_ev <-- get_is_evolution(cc);
+    /* PRE: ii na mao & ff campo do jogador da vez & can_play & game_ended = FALSE & phase = PLAYING
+            & condicoes por tipo de carta (energia, basico, evolucao, pocao, professor) */
+    VAR cc, pk_f, pre_c, b_en, b_ba, b_ev, own_ok, bench_ok, act, valid,
+        ec, e_tp, h_len, d_len, hp_new, hp_old, hp_cur, hp_tmp, c1, c2, kk, lim, idx, next_c IN
+        IF current_turn = P1 THEN
+            act := ACTIVE_P1;
+            IF ff = ACTIVE_P1 or ff = BENCH1_P1 or ff = BENCH2_P1 or ff = BENCH3_P1 THEN own_ok := TRUE ELSE own_ok := FALSE END;
+            IF ff = BENCH1_P1 or ff = BENCH2_P1 or ff = BENCH3_P1 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
+        ELSE
+            act := ACTIVE_P2;
+            IF ff = ACTIVE_P2 or ff = BENCH1_P2 or ff = BENCH2_P2 or ff = BENCH3_P2 THEN own_ok := TRUE ELSE own_ok := FALSE END;
+            IF ff = BENCH1_P2 or ff = BENCH2_P2 or ff = BENCH3_P2 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
+        END;
 
+        valid := FALSE;
+        IF ii >= 1 & ii <= player_hand_len(current_turn) & own_ok = TRUE &
+           can_play = TRUE & game_ended = FALSE & phase = PLAYING THEN
+            cc := player_hand_arr(current_turn, ii);
+            b_en <-- get_is_energy(cc);
+            b_ba <-- get_is_basic(cc);
+            b_ev <-- get_is_evolution(cc);
+
+            IF b_en = TRUE THEN
+                /* apenas 1 energia por turno, em Pokemon presente */
+                IF has_pokemon(ff) = TRUE & energy_played = FALSE & energy_count(ff) < DECK_SIZE - 1 THEN
+                    valid := TRUE
+                END
+            ELSIF b_ba = TRUE THEN
+                /* basico so vai para banco vazio */
+                IF bench_ok = TRUE & has_pokemon(ff) = FALSE THEN
+                    valid := TRUE
+                END
+            ELSIF b_ev = TRUE THEN
+                /* evolucao: Pokemon presente, nao recem-colocado e na linha certa */
+                IF has_pokemon(ff) = TRUE & newly_placed(ff) = FALSE THEN
+                    pk_f := field_pokemon(ff);
+                    pre_c <-- get_pre_evolution(cc);
+                    IF pk_f = pre_c THEN
+                        valid := TRUE
+                    END
+                END
+            ELSIF cc = POTION THEN
+                /* pocao: 1 apoiador por turno, Pokemon presente e ferido */
+                IF supporter_played = FALSE & has_pokemon(ff) = TRUE THEN
+                    pk_f := field_pokemon(ff);
+                    hp_new <-- get_card_health(pk_f);
+                    IF field_health(ff) < hp_new THEN
+                        valid := TRUE
+                    END
+                END
+            ELSE
+                /* professor research: 1 apoiador por turno, alvo = ativo, baralho nao vazio */
+                IF supporter_played = FALSE & ff = act & player_deck_len(current_turn) > 0 THEN
+                    valid := TRUE
+                END
+            END
+        END;
+
+        IF valid = TRUE THEN
         IF b_en = TRUE THEN
             ec := energy_count(ff);
             e_tp <-- get_card_energy_type(cc);
@@ -611,11 +729,14 @@ OPERATIONS
                 supporter_played := TRUE
             END
         END
+      END
     END
     ;
 
     attack =
-    VAR act, def, pk_act, pk_def, t_act, t_def, dmg, def_hp, pts IN
+    /* PRE: can_play & game_ended = FALSE & phase = PLAYING & points(current_turn) < 3
+            & os dois ativos presentes & energias DO TIPO do Pokemon >= ATTACK_COST */
+    VAR act, def, pk_act, pk_def, t_act, t_def, dmg, def_hp, pts, cost, cnt, kk, ecount, valid IN
         IF current_turn = P1 THEN
             act := ACTIVE_P1;
             def := ACTIVE_P2
@@ -623,6 +744,32 @@ OPERATIONS
             act := ACTIVE_P2;
             def := ACTIVE_P1
         END;
+
+        valid := FALSE;
+        IF can_play = TRUE & game_ended = FALSE & phase = PLAYING & points(current_turn) < 3 &
+           has_pokemon(act) = TRUE & has_pokemon(def) = TRUE THEN
+            pk_act := field_pokemon(act);
+            t_act <-- get_card_type(pk_act);
+            cost <-- get_card_retreat_cost(pk_act);   /* ATTACK_COST = RETREAT_COST no modelo */
+            ecount := energy_count(act);
+            cnt := 0;
+            kk := 1;
+            WHILE kk <= ecount DO
+                IF energy_arr(act, kk) = t_act THEN
+                    cnt := cnt + 1
+                END;
+                kk := kk + 1
+            INVARIANT
+                kk : 1..(ecount + 1) & cnt : 0..(kk - 1) & ecount = energy_count(act)
+            VARIANT
+                ecount + 1 - kk
+            END;
+            IF cnt >= cost THEN
+                valid := TRUE
+            END
+        END;
+
+        IF valid = TRUE THEN
         pk_act := field_pokemon(act);
         pk_def := field_pokemon(def);
         t_act <-- get_card_type(pk_act);
@@ -645,19 +792,28 @@ OPERATIONS
         ELSE
             field_health(def) := def_hp - dmg
         END
+      END
     END
     ;
 
     retreat(ff) =
-    VAR act, pk_act, pk_ff, cost, tp, th, tn, tc, ec_ff, kk, lim, ea, eb IN
+    /* PRE: ff e banco do jogador da vez com Pokemon & ativo presente & can_play & retreated = FALSE
+            & game_ended = FALSE & phase = PLAYING & energias do ativo >= RETREAT_COST */
+    VAR act, bench_ok, pk_act, pk_ff, cost, tp, th, tn, tc, ec_ff, kk, lim, ea, eb IN
         IF current_turn = P1 THEN
-            act := ACTIVE_P1
+            act := ACTIVE_P1;
+            IF ff = BENCH1_P1 or ff = BENCH2_P1 or ff = BENCH3_P1 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
         ELSE
-            act := ACTIVE_P2
+            act := ACTIVE_P2;
+            IF ff = BENCH1_P2 or ff = BENCH2_P2 or ff = BENCH3_P2 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
         END;
-        pk_act := field_pokemon(act);
+
+        IF bench_ok = TRUE & has_pokemon(act) = TRUE & has_pokemon(ff) = TRUE &
+           can_play = TRUE & game_ended = FALSE & retreated = FALSE & phase = PLAYING THEN
+            pk_act := field_pokemon(act);
+            cost <-- get_card_retreat_cost(pk_act);
+            IF energy_count(act) >= cost THEN
         pk_ff := field_pokemon(ff);
-        cost <-- get_card_retreat_cost(pk_act);
         retreated := TRUE;
 
         tp := pk_act;
@@ -690,5 +846,7 @@ OPERATIONS
         VARIANT
             DECK_SIZE - kk
         END
+        END
+      END
     END
 END
