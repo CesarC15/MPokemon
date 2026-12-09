@@ -46,7 +46,12 @@ INVARIANT
     & energy_count : FIELD --> (0..DECK_SIZE)
 
 INITIALISATION
-    VAR kk IN
+    VAR kk, p1_v, p2_v, f_a1, f_b11, f_b21, f_b31, f_a2, f_b12, f_b22, f_b32 IN
+        p1_v := P1;
+        p2_v := P2;
+        f_a1 := ACTIVE_P1; f_b11 := BENCH1_P1; f_b21 := BENCH2_P1; f_b31 := BENCH3_P1;
+        f_a2 := ACTIVE_P2; f_b12 := BENCH1_P2; f_b22 := BENCH2_P2; f_b32 := BENCH3_P2;
+
         energy_played := FALSE;
         current_turn := P1;
         can_play := TRUE;
@@ -55,44 +60,44 @@ INITIALISATION
         supporter_played := FALSE;
         retreated := FALSE;
 
-        points(P1) := 0;
-        points(P2) := 0;
-        player_deck_len(P1) := 0;
-        player_deck_len(P2) := 0;
-        player_hand_len(P1) := 0;
-        player_hand_len(P2) := 0;
+        points(p1_v) := 0;
+        points(p2_v) := 0;
+        player_deck_len(p1_v) := 0;
+        player_deck_len(p2_v) := 0;
+        player_hand_len(p1_v) := 0;
+        player_hand_len(p2_v) := 0;
 
-        newly_placed(ACTIVE_P1) := FALSE; newly_placed(BENCH1_P1) := FALSE;
-        newly_placed(BENCH2_P1) := FALSE; newly_placed(BENCH3_P1) := FALSE;
-        newly_placed(ACTIVE_P2) := FALSE; newly_placed(BENCH1_P2) := FALSE;
-        newly_placed(BENCH2_P2) := FALSE; newly_placed(BENCH3_P2) := FALSE;
+        newly_placed(f_a1) := FALSE; newly_placed(f_b11) := FALSE;
+        newly_placed(f_b21) := FALSE; newly_placed(f_b31) := FALSE;
+        newly_placed(f_a2) := FALSE; newly_placed(f_b12) := FALSE;
+        newly_placed(f_b22) := FALSE; newly_placed(f_b32) := FALSE;
 
-        has_pokemon(ACTIVE_P1) := FALSE; has_pokemon(BENCH1_P1) := FALSE;
-        has_pokemon(BENCH2_P1) := FALSE; has_pokemon(BENCH3_P1) := FALSE;
-        has_pokemon(ACTIVE_P2) := FALSE; has_pokemon(BENCH1_P2) := FALSE;
-        has_pokemon(BENCH2_P2) := FALSE; has_pokemon(BENCH3_P2) := FALSE;
+        has_pokemon(f_a1) := FALSE; has_pokemon(f_b11) := FALSE;
+        has_pokemon(f_b21) := FALSE; has_pokemon(f_b31) := FALSE;
+        has_pokemon(f_a2) := FALSE; has_pokemon(f_b12) := FALSE;
+        has_pokemon(f_b22) := FALSE; has_pokemon(f_b32) := FALSE;
 
-        field_pokemon(ACTIVE_P1) := PIKACHU; field_pokemon(BENCH1_P1) := PIKACHU;
-        field_pokemon(BENCH2_P1) := PIKACHU; field_pokemon(BENCH3_P1) := PIKACHU;
-        field_pokemon(ACTIVE_P2) := PIKACHU; field_pokemon(BENCH1_P2) := PIKACHU;
-        field_pokemon(BENCH2_P2) := PIKACHU; field_pokemon(BENCH3_P2) := PIKACHU;
+        field_pokemon(f_a1) := PIKACHU; field_pokemon(f_b11) := PIKACHU;
+        field_pokemon(f_b21) := PIKACHU; field_pokemon(f_b31) := PIKACHU;
+        field_pokemon(f_a2) := PIKACHU; field_pokemon(f_b12) := PIKACHU;
+        field_pokemon(f_b22) := PIKACHU; field_pokemon(f_b32) := PIKACHU;
 
-        field_health(ACTIVE_P1) := 0; field_health(BENCH1_P1) := 0;
-        field_health(BENCH2_P1) := 0; field_health(BENCH3_P1) := 0;
-        field_health(ACTIVE_P2) := 0; field_health(BENCH1_P2) := 0;
-        field_health(BENCH2_P2) := 0; field_health(BENCH3_P2) := 0;
+        field_health(f_a1) := 0; field_health(f_b11) := 0;
+        field_health(f_b21) := 0; field_health(f_b31) := 0;
+        field_health(f_a2) := 0; field_health(f_b12) := 0;
+        field_health(f_b22) := 0; field_health(f_b32) := 0;
 
-        energy_count(ACTIVE_P1) := 0; energy_count(BENCH1_P1) := 0;
-        energy_count(BENCH2_P1) := 0; energy_count(BENCH3_P1) := 0;
-        energy_count(ACTIVE_P2) := 0; energy_count(BENCH1_P2) := 0;
-        energy_count(BENCH2_P2) := 0; energy_count(BENCH3_P2) := 0;
+        energy_count(f_a1) := 0; energy_count(f_b11) := 0;
+        energy_count(f_b21) := 0; energy_count(f_b31) := 0;
+        energy_count(f_a2) := 0; energy_count(f_b12) := 0;
+        energy_count(f_b22) := 0; energy_count(f_b32) := 0;
 
         kk := 0;
         WHILE kk <= DECK_SIZE DO
-            player_deck_arr(P1, kk) := PIKACHU;
-            player_deck_arr(P2, kk) := PIKACHU;
-            player_hand_arr(P1, kk) := PIKACHU;
-            player_hand_arr(P2, kk) := PIKACHU;
+            player_deck_arr(p1_v, kk) := PIKACHU;
+            player_deck_arr(p2_v, kk) := PIKACHU;
+            player_hand_arr(p1_v, kk) := PIKACHU;
+            player_hand_arr(p2_v, kk) := PIKACHU;
             kk := kk + 1
         INVARIANT
             kk : 0..(DECK_SIZE + 1)
@@ -101,21 +106,21 @@ INITIALISATION
         END;
 
         kk := 0;
-            WHILE kk <= DECK_SIZE DO
-                energy_arr(ACTIVE_P1, kk) := COLORLESS;
-                energy_arr(BENCH1_P1, kk) := COLORLESS;
-                energy_arr(BENCH2_P1, kk) := COLORLESS;
-                energy_arr(BENCH3_P1, kk) := COLORLESS;
-                energy_arr(ACTIVE_P2, kk) := COLORLESS;
-                energy_arr(BENCH1_P2, kk) := COLORLESS;
-                energy_arr(BENCH2_P2, kk) := COLORLESS;
-                energy_arr(BENCH3_P2, kk) := COLORLESS;
-                kk := kk + 1
-            INVARIANT
-                kk : 0..(DECK_SIZE + 1)
-            VARIANT
-                DECK_SIZE + 1 - kk
-            END
+        WHILE kk <= DECK_SIZE DO
+            energy_arr(f_a1, kk) := COLORLESS;
+            energy_arr(f_b11, kk) := COLORLESS;
+            energy_arr(f_b21, kk) := COLORLESS;
+            energy_arr(f_b31, kk) := COLORLESS;
+            energy_arr(f_a2, kk) := COLORLESS;
+            energy_arr(f_b12, kk) := COLORLESS;
+            energy_arr(f_b22, kk) := COLORLESS;
+            energy_arr(f_b32, kk) := COLORLESS;
+            kk := kk + 1
+        INVARIANT
+            kk : 0..(DECK_SIZE + 1)
+        VARIANT
+            DECK_SIZE + 1 - kk
+        END
     END
 
 LOCAL_OPERATIONS
@@ -246,97 +251,119 @@ OPERATIONS
 
     set_deck(pp, ii) =
     /* PRE: ii : 1..4 & deck(pp) ainda nao carregado & mao vazia & fase SHUFFLING */
-    IF ii >= 1 & ii <= 4 & player_deck_len(pp) < DECK_SIZE & player_hand_len(pp) = 0 & phase = SHUFFLING THEN
-        IF ii = 1 THEN
-            player_deck_arr(pp, 1) := CHARMANDER; player_deck_arr(pp, 2) := FIRE_ENERGY;
-            player_deck_arr(pp, 3) := POTION; player_deck_arr(pp, 4) := FIRE_ENERGY;
-            player_deck_arr(pp, 5) := CHARMELEON; player_deck_arr(pp, 6) := FIRE_ENERGY;
-            player_deck_arr(pp, 7) := PROFESSOR_RESEARCH; player_deck_arr(pp, 8) := FIRE_ENERGY;
-            player_deck_arr(pp, 9) := CHARIZARD; player_deck_arr(pp, 10) := COLORLESS_ENERGY;
-            player_deck_arr(pp, 11) := CHARMANDER; player_deck_arr(pp, 12) := FIRE_ENERGY;
-            player_deck_arr(pp, 13) := FLAREON; player_deck_arr(pp, 14) := FIRE_ENERGY;
-            player_deck_arr(pp, 15) := CHARMELEON; player_deck_arr(pp, 16) := POTION;
-            player_deck_arr(pp, 17) := FIRE_ENERGY; player_deck_arr(pp, 18) := EEVEE;
-            player_deck_arr(pp, 19) := CHARMANDER; player_deck_arr(pp, 20) := FIRE_ENERGY;
-            player_deck_arr(pp, 21) := PROFESSOR_RESEARCH; player_deck_arr(pp, 22) := CHARIZARD;
-            player_deck_arr(pp, 23) := FIRE_ENERGY; player_deck_arr(pp, 24) := COLORLESS_ENERGY;
-            player_deck_arr(pp, 25) := CHARMANDER; player_deck_arr(pp, 26) := POTION;
-            player_deck_arr(pp, 27) := FIRE_ENERGY; player_deck_arr(pp, 28) := CHARMELEON;
-            player_deck_arr(pp, 29) := PROFESSOR_RESEARCH; player_deck_arr(pp, 30) := FIRE_ENERGY
-        ELSIF ii = 2 THEN
-            player_deck_arr(pp, 1) := SQUIRTLE; player_deck_arr(pp, 2) := WATER_ENERGY;
-            player_deck_arr(pp, 3) := POTION; player_deck_arr(pp, 4) := WATER_ENERGY;
-            player_deck_arr(pp, 5) := WARTORTLE; player_deck_arr(pp, 6) := COLORLESS_ENERGY;
-            player_deck_arr(pp, 7) := WATER_ENERGY; player_deck_arr(pp, 8) := PROFESSOR_RESEARCH;
-            player_deck_arr(pp, 9) := BLASTOISE; player_deck_arr(pp, 10) := WATER_ENERGY;
-            player_deck_arr(pp, 11) := EEVEE; player_deck_arr(pp, 12) := COLORLESS_ENERGY;
-            player_deck_arr(pp, 13) := WATER_ENERGY; player_deck_arr(pp, 14) := SQUIRTLE;
-            player_deck_arr(pp, 15) := SNORLAX; player_deck_arr(pp, 16) := WATER_ENERGY;
-            player_deck_arr(pp, 17) := WARTORTLE; player_deck_arr(pp, 18) := POTION;
-            player_deck_arr(pp, 19) := WATER_ENERGY; player_deck_arr(pp, 20) := VAPOREON;
-            player_deck_arr(pp, 21) := COLORLESS_ENERGY; player_deck_arr(pp, 22) := WATER_ENERGY;
-            player_deck_arr(pp, 23) := SQUIRTLE; player_deck_arr(pp, 24) := PROFESSOR_RESEARCH;
-            player_deck_arr(pp, 25) := BLASTOISE; player_deck_arr(pp, 26) := WATER_ENERGY;
-            player_deck_arr(pp, 27) := COLORLESS_ENERGY; player_deck_arr(pp, 28) := WARTORTLE;
-            player_deck_arr(pp, 29) := WATER_ENERGY; player_deck_arr(pp, 30) := WATER_ENERGY
-        ELSIF ii = 3 THEN
-            player_deck_arr(pp, 1) := BULBASAUR; player_deck_arr(pp, 2) := GRASS_ENERGY;
-            player_deck_arr(pp, 3) := POTION; player_deck_arr(pp, 4) := GRASS_ENERGY;
-            player_deck_arr(pp, 5) := IVYSAUR; player_deck_arr(pp, 6) := COLORLESS_ENERGY;
-            player_deck_arr(pp, 7) := GRASS_ENERGY; player_deck_arr(pp, 8) := PROFESSOR_RESEARCH;
-            player_deck_arr(pp, 9) := VENUSAUR; player_deck_arr(pp, 10) := GRASS_ENERGY;
-            player_deck_arr(pp, 11) := SNORLAX; player_deck_arr(pp, 12) := GRASS_ENERGY;
-            player_deck_arr(pp, 13) := BULBASAUR; player_deck_arr(pp, 14) := POTION;
-            player_deck_arr(pp, 15) := GRASS_ENERGY; player_deck_arr(pp, 16) := IVYSAUR;
-            player_deck_arr(pp, 17) := COLORLESS_ENERGY; player_deck_arr(pp, 18) := GRASS_ENERGY;
-            player_deck_arr(pp, 19) := BULBASAUR; player_deck_arr(pp, 20) := GRASS_ENERGY;
-            player_deck_arr(pp, 21) := SNORLAX; player_deck_arr(pp, 22) := VENUSAUR;
-            player_deck_arr(pp, 23) := GRASS_ENERGY; player_deck_arr(pp, 24) := POTION;
-            player_deck_arr(pp, 25) := BULBASAUR; player_deck_arr(pp, 26) := COLORLESS_ENERGY;
-            player_deck_arr(pp, 27) := GRASS_ENERGY; player_deck_arr(pp, 28) := IVYSAUR;
-            player_deck_arr(pp, 29) := PROFESSOR_RESEARCH; player_deck_arr(pp, 30) := GRASS_ENERGY
-        ELSE
-            player_deck_arr(pp, 1) := PIKACHU; player_deck_arr(pp, 2) := ELECTRIC_ENERGY;
-            player_deck_arr(pp, 3) := POTION; player_deck_arr(pp, 4) := ELECTRIC_ENERGY;
-            player_deck_arr(pp, 5) := RAICHU; player_deck_arr(pp, 6) := ELECTRIC_ENERGY;
-            player_deck_arr(pp, 7) := PROFESSOR_RESEARCH; player_deck_arr(pp, 8) := ELECTRIC_ENERGY;
-            player_deck_arr(pp, 9) := EEVEE; player_deck_arr(pp, 10) := COLORLESS_ENERGY;
-            player_deck_arr(pp, 11) := PIKACHU; player_deck_arr(pp, 12) := ELECTRIC_ENERGY;
-            player_deck_arr(pp, 13) := JOLTEON; player_deck_arr(pp, 14) := ELECTRIC_ENERGY;
-            player_deck_arr(pp, 15) := RAICHU; player_deck_arr(pp, 16) := POTION;
-            player_deck_arr(pp, 17) := ELECTRIC_ENERGY; player_deck_arr(pp, 18) := PIKACHU;
-            player_deck_arr(pp, 19) := ELECTRIC_ENERGY; player_deck_arr(pp, 20) := PROFESSOR_RESEARCH;
-            player_deck_arr(pp, 21) := EEVEE; player_deck_arr(pp, 22) := ELECTRIC_ENERGY;
-            player_deck_arr(pp, 23) := PIKACHU; player_deck_arr(pp, 24) := ELECTRIC_ENERGY;
-            player_deck_arr(pp, 25) := JOLTEON; player_deck_arr(pp, 26) := RAICHU;
-            player_deck_arr(pp, 27) := ELECTRIC_ENERGY; player_deck_arr(pp, 28) := PROFESSOR_RESEARCH;
-            player_deck_arr(pp, 29) := PIKACHU; player_deck_arr(pp, 30) := ELECTRIC_ENERGY
-        END;
-        player_deck_len(pp) := DECK_SIZE
+    VAR d_len, h_len, k1, k2, k3, k4, k5, k6, k7, k8, k9, k10,
+        k11, k12, k13, k14, k15, k16, k17, k18, k19, k20,
+        k21, k22, k23, k24, k25, k26, k27, k28, k29, k30 IN
+        k1 := 1; k2 := 2; k3 := 3; k4 := 4; k5 := 5;
+        k6 := 6; k7 := 7; k8 := 8; k9 := 9; k10 := 10;
+        k11 := 11; k12 := 12; k13 := 13; k14 := 14; k15 := 15;
+        k16 := 16; k17 := 17; k18 := 18; k19 := 19; k20 := 20;
+        k21 := 21; k22 := 22; k23 := 23; k24 := 24; k25 := 25;
+        k26 := 26; k27 := 27; k28 := 28; k29 := 29; k30 := 30;
+        d_len := player_deck_len(pp);
+        h_len := player_hand_len(pp);
+
+        IF ii >= 1 & ii <= 4 & d_len < DECK_SIZE & h_len = 0 & phase = SHUFFLING THEN
+            IF ii = 1 THEN
+                player_deck_arr(pp, k1) := CHARMANDER; player_deck_arr(pp, k2) := FIRE_ENERGY;
+                player_deck_arr(pp, k3) := POTION; player_deck_arr(pp, k4) := FIRE_ENERGY;
+                player_deck_arr(pp, k5) := CHARMELEON; player_deck_arr(pp, k6) := FIRE_ENERGY;
+                player_deck_arr(pp, k7) := PROFESSOR_RESEARCH; player_deck_arr(pp, k8) := FIRE_ENERGY;
+                player_deck_arr(pp, k9) := CHARIZARD; player_deck_arr(pp, k10) := COLORLESS_ENERGY;
+                player_deck_arr(pp, k11) := CHARMANDER; player_deck_arr(pp, k12) := FIRE_ENERGY;
+                player_deck_arr(pp, k13) := FLAREON; player_deck_arr(pp, k14) := FIRE_ENERGY;
+                player_deck_arr(pp, k15) := CHARMELEON; player_deck_arr(pp, k16) := POTION;
+                player_deck_arr(pp, k17) := FIRE_ENERGY; player_deck_arr(pp, k18) := EEVEE;
+                player_deck_arr(pp, k19) := CHARMANDER; player_deck_arr(pp, k20) := FIRE_ENERGY;
+                player_deck_arr(pp, k21) := PROFESSOR_RESEARCH; player_deck_arr(pp, k22) := CHARIZARD;
+                player_deck_arr(pp, k23) := FIRE_ENERGY; player_deck_arr(pp, k24) := COLORLESS_ENERGY;
+                player_deck_arr(pp, k25) := CHARMANDER; player_deck_arr(pp, k26) := POTION;
+                player_deck_arr(pp, k27) := FIRE_ENERGY; player_deck_arr(pp, k28) := CHARMELEON;
+                player_deck_arr(pp, k29) := PROFESSOR_RESEARCH; player_deck_arr(pp, k30) := FIRE_ENERGY
+            ELSIF ii = 2 THEN
+                player_deck_arr(pp, k1) := SQUIRTLE; player_deck_arr(pp, k2) := WATER_ENERGY;
+                player_deck_arr(pp, k3) := POTION; player_deck_arr(pp, k4) := WATER_ENERGY;
+                player_deck_arr(pp, k5) := WARTORTLE; player_deck_arr(pp, k6) := COLORLESS_ENERGY;
+                player_deck_arr(pp, k7) := WATER_ENERGY; player_deck_arr(pp, k8) := PROFESSOR_RESEARCH;
+                player_deck_arr(pp, k9) := BLASTOISE; player_deck_arr(pp, k10) := WATER_ENERGY;
+                player_deck_arr(pp, k11) := EEVEE; player_deck_arr(pp, k12) := COLORLESS_ENERGY;
+                player_deck_arr(pp, k13) := WATER_ENERGY; player_deck_arr(pp, k14) := SQUIRTLE;
+                player_deck_arr(pp, k15) := SNORLAX; player_deck_arr(pp, k16) := WATER_ENERGY;
+                player_deck_arr(pp, k17) := WARTORTLE; player_deck_arr(pp, k18) := POTION;
+                player_deck_arr(pp, k19) := WATER_ENERGY; player_deck_arr(pp, k20) := VAPOREON;
+                player_deck_arr(pp, k21) := COLORLESS_ENERGY; player_deck_arr(pp, k22) := WATER_ENERGY;
+                player_deck_arr(pp, k23) := SQUIRTLE; player_deck_arr(pp, k24) := PROFESSOR_RESEARCH;
+                player_deck_arr(pp, k25) := BLASTOISE; player_deck_arr(pp, k26) := WATER_ENERGY;
+                player_deck_arr(pp, k27) := COLORLESS_ENERGY; player_deck_arr(pp, k28) := WARTORTLE;
+                player_deck_arr(pp, k29) := WATER_ENERGY; player_deck_arr(pp, k30) := WATER_ENERGY
+            ELSIF ii = 3 THEN
+                player_deck_arr(pp, k1) := BULBASAUR; player_deck_arr(pp, k2) := GRASS_ENERGY;
+                player_deck_arr(pp, k3) := POTION; player_deck_arr(pp, k4) := GRASS_ENERGY;
+                player_deck_arr(pp, k5) := IVYSAUR; player_deck_arr(pp, k6) := COLORLESS_ENERGY;
+                player_deck_arr(pp, k7) := GRASS_ENERGY; player_deck_arr(pp, k8) := PROFESSOR_RESEARCH;
+                player_deck_arr(pp, k9) := VENUSAUR; player_deck_arr(pp, k10) := GRASS_ENERGY;
+                player_deck_arr(pp, k11) := SNORLAX; player_deck_arr(pp, k12) := GRASS_ENERGY;
+                player_deck_arr(pp, k13) := BULBASAUR; player_deck_arr(pp, k14) := POTION;
+                player_deck_arr(pp, k15) := GRASS_ENERGY; player_deck_arr(pp, k16) := IVYSAUR;
+                player_deck_arr(pp, k17) := COLORLESS_ENERGY; player_deck_arr(pp, k18) := GRASS_ENERGY;
+                player_deck_arr(pp, k19) := BULBASAUR; player_deck_arr(pp, k20) := GRASS_ENERGY;
+                player_deck_arr(pp, k21) := SNORLAX; player_deck_arr(pp, k22) := VENUSAUR;
+                player_deck_arr(pp, k23) := GRASS_ENERGY; player_deck_arr(pp, k24) := POTION;
+                player_deck_arr(pp, k25) := BULBASAUR; player_deck_arr(pp, k26) := COLORLESS_ENERGY;
+                player_deck_arr(pp, k27) := GRASS_ENERGY; player_deck_arr(pp, k28) := IVYSAUR;
+                player_deck_arr(pp, k29) := PROFESSOR_RESEARCH; player_deck_arr(pp, k30) := GRASS_ENERGY
+            ELSE
+                player_deck_arr(pp, k1) := PIKACHU; player_deck_arr(pp, k2) := ELECTRIC_ENERGY;
+                player_deck_arr(pp, k3) := POTION; player_deck_arr(pp, k4) := ELECTRIC_ENERGY;
+                player_deck_arr(pp, k5) := RAICHU; player_deck_arr(pp, k6) := ELECTRIC_ENERGY;
+                player_deck_arr(pp, k7) := PROFESSOR_RESEARCH; player_deck_arr(pp, k8) := ELECTRIC_ENERGY;
+                player_deck_arr(pp, k9) := EEVEE; player_deck_arr(pp, k10) := COLORLESS_ENERGY;
+                player_deck_arr(pp, k11) := PIKACHU; player_deck_arr(pp, k12) := ELECTRIC_ENERGY;
+                player_deck_arr(pp, k13) := JOLTEON; player_deck_arr(pp, k14) := ELECTRIC_ENERGY;
+                player_deck_arr(pp, k15) := RAICHU; player_deck_arr(pp, k16) := POTION;
+                player_deck_arr(pp, k17) := ELECTRIC_ENERGY; player_deck_arr(pp, k18) := PIKACHU;
+                player_deck_arr(pp, k19) := ELECTRIC_ENERGY; player_deck_arr(pp, k20) := PROFESSOR_RESEARCH;
+                player_deck_arr(pp, k21) := EEVEE; player_deck_arr(pp, k22) := ELECTRIC_ENERGY;
+                player_deck_arr(pp, k23) := PIKACHU; player_deck_arr(pp, k24) := ELECTRIC_ENERGY;
+                player_deck_arr(pp, k25) := JOLTEON; player_deck_arr(pp, k26) := RAICHU;
+                player_deck_arr(pp, k27) := ELECTRIC_ENERGY; player_deck_arr(pp, k28) := PROFESSOR_RESEARCH;
+                player_deck_arr(pp, k29) := PIKACHU; player_deck_arr(pp, k30) := ELECTRIC_ENERGY
+            END;
+            player_deck_len(pp) := DECK_SIZE
+        END
     END
     ;
 
     vv <-- victory(pp) =
     /* PRE: (points(pp) >= 3 or (pp = current_turn & baralho do oponente vazio) or oponente sem Pokemon)
             & game_ended = FALSE & phase = PLAYING */
-    VAR opp, no_pk IN
+    VAR opp, no_pk, hp_a, hp_b1, hp_b2, hp_b3, pts_pp, opp_dlen, f_a, f_b1, f_b2, f_b3 IN
+        opp := P2;
+        no_pk := FALSE;
         IF pp = P1 THEN
             opp := P2;
-            IF has_pokemon(ACTIVE_P2) = FALSE & has_pokemon(BENCH1_P2) = FALSE & has_pokemon(BENCH2_P2) = FALSE & has_pokemon(BENCH3_P2) = FALSE THEN
-                no_pk := TRUE
-            ELSE
-                no_pk := FALSE
-            END
+            f_a := ACTIVE_P2; f_b1 := BENCH1_P2; f_b2 := BENCH2_P2; f_b3 := BENCH3_P2
         ELSE
             opp := P1;
-            IF has_pokemon(ACTIVE_P1) = FALSE & has_pokemon(BENCH1_P1) = FALSE & has_pokemon(BENCH2_P1) = FALSE & has_pokemon(BENCH3_P1) = FALSE THEN
-                no_pk := TRUE
-            ELSE
-                no_pk := FALSE
-            END
+            f_a := ACTIVE_P1; f_b1 := BENCH1_P1; f_b2 := BENCH2_P1; f_b3 := BENCH3_P1
         END;
+
+        hp_a := has_pokemon(f_a);
+        hp_b1 := has_pokemon(f_b1);
+        hp_b2 := has_pokemon(f_b2);
+        hp_b3 := has_pokemon(f_b3);
+
+        IF hp_a = FALSE & hp_b1 = FALSE & hp_b2 = FALSE & hp_b3 = FALSE THEN
+            no_pk := TRUE
+        ELSE
+            no_pk := FALSE
+        END;
+
+        pts_pp := points(pp);
+        opp_dlen := player_deck_len(opp);
+
         IF game_ended = FALSE & phase = PLAYING &
-           (points(pp) >= 3 or (pp = current_turn & player_deck_len(opp) = 0) or no_pk = TRUE) THEN
+           (pts_pp >= 3 or (pp = current_turn & opp_dlen = 0) or no_pk = TRUE) THEN
             game_ended := TRUE;
             vv := pp
         END
@@ -345,14 +372,19 @@ OPERATIONS
 
     shuffle_decks =
     /* PRE: phase = SHUFFLING & os dois baralhos carregados (30 cartas) */
-    VAR kk, lim, idx, c_tmp IN
-      IF phase = SHUFFLING & player_deck_len(P1) = DECK_SIZE & player_deck_len(P2) = DECK_SIZE THEN
+    VAR kk, lim, idx, c_tmp, p1_v, p2_v, d1_len, d2_len IN
+      p1_v := P1;
+      p2_v := P2;
+      d1_len := player_deck_len(p1_v);
+      d2_len := player_deck_len(p2_v);
+
+      IF phase = SHUFFLING & d1_len = DECK_SIZE & d2_len = DECK_SIZE THEN
         kk := 1;
         WHILE kk <= HAND_SIZE DO
-            c_tmp := player_deck_arr(P1, kk);
-            player_hand_arr(P1, kk) := c_tmp;
-            c_tmp := player_deck_arr(P2, kk);
-            player_hand_arr(P2, kk) := c_tmp;
+            c_tmp := player_deck_arr(p1_v, kk);
+            player_hand_arr(p1_v, kk) := c_tmp;
+            c_tmp := player_deck_arr(p2_v, kk);
+            player_hand_arr(p2_v, kk) := c_tmp;
             kk := kk + 1
         INVARIANT
             kk : 1..(HAND_SIZE + 1)
@@ -364,10 +396,10 @@ OPERATIONS
         lim := DECK_SIZE - HAND_SIZE;
         WHILE kk <= lim DO
             idx := kk + HAND_SIZE;
-            c_tmp := player_deck_arr(P1, idx);
-            player_deck_arr(P1, kk) := c_tmp;
-            c_tmp := player_deck_arr(P2, idx);
-            player_deck_arr(P2, kk) := c_tmp;
+            c_tmp := player_deck_arr(p1_v, idx);
+            player_deck_arr(p1_v, kk) := c_tmp;
+            c_tmp := player_deck_arr(p2_v, idx);
+            player_deck_arr(p2_v, kk) := c_tmp;
             kk := kk + 1
         INVARIANT
             kk : 1..(DECK_SIZE - HAND_SIZE + 1)
@@ -375,10 +407,10 @@ OPERATIONS
             DECK_SIZE - HAND_SIZE + 1 - kk
         END;
 
-        player_hand_len(P1) := HAND_SIZE;
-        player_hand_len(P2) := HAND_SIZE;
-        player_deck_len(P1) := DECK_SIZE - HAND_SIZE;
-        player_deck_len(P2) := DECK_SIZE - HAND_SIZE;
+        player_hand_len(p1_v) := HAND_SIZE;
+        player_hand_len(p2_v) := HAND_SIZE;
+        player_deck_len(p1_v) := lim;
+        player_deck_len(p2_v) := lim;
         phase := PLACING_ACTIVE
       END
     END
@@ -386,13 +418,17 @@ OPERATIONS
 
     place_active(pp, ii) =
     /* PRE: ii na mao & carta basica & phase = PLACING_ACTIVE & ativo de pp ainda vazio */
-    VAR act, pk, b_ba, hp_val, h_len, kk, idx, next_c IN
+    VAR act, pk, b_ba, hp_val, h_len, has_act, kk, idx, next_c IN
+        act := ACTIVE_P1;
         IF pp = P1 THEN
             act := ACTIVE_P1
         ELSE
             act := ACTIVE_P2
         END;
-        IF ii >= 1 & ii <= player_hand_len(pp) & phase = PLACING_ACTIVE & has_pokemon(act) = FALSE THEN
+        h_len := player_hand_len(pp);
+        has_act := has_pokemon(act);
+
+        IF ii >= 1 & ii <= h_len & phase = PLACING_ACTIVE & has_act = FALSE THEN
             pk := player_hand_arr(pp, ii);
             b_ba <-- get_is_basic(pk);
             IF b_ba = TRUE THEN
@@ -402,7 +438,6 @@ OPERATIONS
                 field_health(act) := hp_val;
                 newly_placed(act) := TRUE;
 
-                h_len := player_hand_len(pp);
                 kk := ii;
                 WHILE kk < h_len DO
                     idx := kk + 1;
@@ -422,70 +457,83 @@ OPERATIONS
 
     finish_setup =
     /* PRE: phase = PLACING_ACTIVE & os dois ativos colocados */
-    IF phase = PLACING_ACTIVE & has_pokemon(ACTIVE_P1) = TRUE & has_pokemon(ACTIVE_P2) = TRUE THEN
-        phase := PLAYING
+    VAR f_a1, f_a2, has1, has2 IN
+        f_a1 := ACTIVE_P1;
+        f_a2 := ACTIVE_P2;
+        has1 := has_pokemon(f_a1);
+        has2 := has_pokemon(f_a2);
+        IF phase = PLACING_ACTIVE & has1 = TRUE & has2 = TRUE THEN
+            phase := PLAYING
+        END
     END
     ;
 
     end_turn =
     /* PRE: baralho do oponente > 0 & ativo do oponente presente & points(current_turn) < 3
             & game_ended = FALSE & phase = PLAYING */
-    VAR opp, oact, kk, lim, idx, h_len, d_len, top_c, next_c IN
-        IF current_turn = P1 THEN
+    VAR p_cur, opp, oact, pts_cur, opp_dlen, has_oact, kk, lim, idx, k1, h_len, d_len, top_c, next_c,
+        f_a, f_b1, f_b2, f_b3 IN
+        p_cur := current_turn;
+        opp := P2;
+        oact := ACTIVE_P2;
+        k1 := 1;
+        IF p_cur = P1 THEN
             opp := P2;
-            oact := ACTIVE_P2
+            oact := ACTIVE_P2;
+            f_a := ACTIVE_P1; f_b1 := BENCH1_P1; f_b2 := BENCH2_P1; f_b3 := BENCH3_P1
         ELSE
             opp := P1;
-            oact := ACTIVE_P1
+            oact := ACTIVE_P1;
+            f_a := ACTIVE_P2; f_b1 := BENCH1_P2; f_b2 := BENCH2_P2; f_b3 := BENCH3_P2
         END;
-        IF game_ended = FALSE & phase = PLAYING & points(current_turn) < 3 &
-           player_deck_len(opp) > 0 & has_pokemon(oact) = TRUE THEN
-            IF current_turn = P1 THEN
-                newly_placed(ACTIVE_P1) := FALSE;
-                newly_placed(BENCH1_P1) := FALSE;
-                newly_placed(BENCH2_P1) := FALSE;
-                newly_placed(BENCH3_P1) := FALSE
-            ELSE
-                newly_placed(ACTIVE_P2) := FALSE;
-                newly_placed(BENCH1_P2) := FALSE;
-                newly_placed(BENCH2_P2) := FALSE;
-                newly_placed(BENCH3_P2) := FALSE
+
+        pts_cur := points(p_cur);
+        opp_dlen := player_deck_len(opp);
+        has_oact := has_pokemon(oact);
+
+        IF game_ended = FALSE & phase = PLAYING & pts_cur < 3 &
+           opp_dlen > 0 & has_oact = TRUE THEN
+            newly_placed(f_a) := FALSE;
+            newly_placed(f_b1) := FALSE;
+            newly_placed(f_b2) := FALSE;
+            newly_placed(f_b3) := FALSE;
+
+            h_len := player_hand_len(opp);
+            d_len := player_deck_len(opp);
+            top_c := player_deck_arr(opp, k1);
+            idx := h_len + 1;
+            player_hand_arr(opp, idx) := top_c;
+            player_hand_len(opp) := idx;
+
+            kk := 1;
+            lim := d_len - 1;
+            WHILE kk <= lim DO
+                idx := kk + 1;
+                next_c := player_deck_arr(opp, idx);
+                player_deck_arr(opp, kk) := next_c;
+                kk := kk + 1
+            INVARIANT
+                kk : 1..d_len
+            VARIANT
+                d_len - kk
             END;
+            player_deck_len(opp) := d_len - 1;
 
-        h_len := player_hand_len(opp);
-        d_len := player_deck_len(opp);
-        top_c := player_deck_arr(opp, 1);
-        idx := h_len + 1;
-        player_hand_arr(opp, idx) := top_c;
-        player_hand_len(opp) := idx;
-
-        kk := 1;
-        lim := d_len - 1;
-        WHILE kk <= lim DO
-            idx := kk + 1;
-            next_c := player_deck_arr(opp, idx);
-            player_deck_arr(opp, kk) := next_c;
-            kk := kk + 1
-        INVARIANT
-            kk : 1..d_len
-        VARIANT
-            d_len - kk
-        END;
-        player_deck_len(opp) := d_len - 1;
-
-        current_turn := opp;
-        can_play := TRUE;
-        supporter_played := FALSE;
-        energy_played := FALSE;
-        retreated := FALSE
-      END
+            current_turn := opp;
+            can_play := TRUE;
+            supporter_played := FALSE;
+            energy_played := FALSE;
+            retreated := FALSE
+        END
     END
     ;
 
     replace_active(ff) =
     /* PRE: ff e banco do oponente com Pokemon & ativo do oponente vazio & can_play = FALSE
             & game_ended = FALSE & phase = PLAYING */
-    VAR act, bench_ok, f_pk, f_hp, f_np, f_ec, kk, lim, en_t IN
+    VAR act, bench_ok, has_ff, has_act, f_pk, f_hp, f_np, f_ec, kk, lim, en_t IN
+        act := ACTIVE_P2;
+        bench_ok := FALSE;
         IF current_turn = P1 THEN
             act := ACTIVE_P2;
             IF ff = BENCH1_P2 or ff = BENCH2_P2 or ff = BENCH3_P2 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
@@ -493,44 +541,62 @@ OPERATIONS
             act := ACTIVE_P1;
             IF ff = BENCH1_P1 or ff = BENCH2_P1 or ff = BENCH3_P1 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
         END;
-        IF bench_ok = TRUE & has_pokemon(ff) = TRUE & has_pokemon(act) = FALSE &
+
+        has_ff := has_pokemon(ff);
+        has_act := has_pokemon(act);
+
+        IF bench_ok = TRUE & has_ff = TRUE & has_act = FALSE &
            can_play = FALSE & game_ended = FALSE & phase = PLAYING THEN
-        f_pk := field_pokemon(ff);
-        f_hp := field_health(ff);
-        f_np := newly_placed(ff);
-        f_ec := energy_count(ff);
+            f_pk := field_pokemon(ff);
+            f_hp := field_health(ff);
+            f_np := newly_placed(ff);
+            f_ec := energy_count(ff);
 
-        has_pokemon(act) := TRUE;
-        has_pokemon(ff) := FALSE;
-        field_pokemon(act) := f_pk;
-        field_health(act) := f_hp;
-        field_health(ff) := 0;
-        newly_placed(act) := f_np;
-        newly_placed(ff) := FALSE;
-        energy_count(act) := f_ec;
-        energy_count(ff) := 0;
+            has_pokemon(act) := TRUE;
+            has_pokemon(ff) := FALSE;
+            field_pokemon(act) := f_pk;
+            field_health(act) := f_hp;
+            field_health(ff) := 0;
+            newly_placed(act) := f_np;
+            newly_placed(ff) := FALSE;
+            energy_count(act) := f_ec;
+            energy_count(ff) := 0;
 
-        kk := 1;
-        lim := DECK_SIZE - 1;
-        WHILE kk <= lim DO
-            en_t := energy_arr(ff, kk);
-            energy_arr(act, kk) := en_t;
-            kk := kk + 1
-        INVARIANT
-            kk : 1..DECK_SIZE
-        VARIANT
-            DECK_SIZE - kk
+            kk := 1;
+            lim := DECK_SIZE - 1;
+            WHILE kk <= lim DO
+                en_t := energy_arr(ff, kk);
+                energy_arr(act, kk) := en_t;
+                kk := kk + 1
+            INVARIANT
+                kk : 1..DECK_SIZE
+            VARIANT
+                DECK_SIZE - kk
+            END
         END
-      END
     END
     ;
 
     play_card(ii, ff) =
     /* PRE: ii na mao & ff campo do jogador da vez & can_play & game_ended = FALSE & phase = PLAYING
             & condicoes por tipo de carta (energia, basico, evolucao, pocao, professor) */
-    VAR cc, pk_f, pre_c, b_en, b_ba, b_ev, own_ok, bench_ok, act, valid,
-        ec, e_tp, h_len, d_len, hp_new, hp_old, hp_cur, hp_tmp, c1, c2, kk, lim, idx, next_c IN
-        IF current_turn = P1 THEN
+    VAR p_cur, cc, pk_f, pre_c, b_en, b_ba, b_ev, own_ok, bench_ok, act, valid,
+        has_ff, np_ff, f_hp, max_ec,
+        ec, e_tp, h_len, d_len, hp_new, hp_old, hp_cur, hp_tmp, c1, c2, kk, lim, idx, k1, k2, next_c IN
+        p_cur := current_turn;
+        act := ACTIVE_P1;
+        own_ok := FALSE;
+        bench_ok := FALSE;
+        valid := FALSE;
+        cc := PIKACHU;
+        b_en := FALSE;
+        b_ba := FALSE;
+        b_ev := FALSE;
+        k1 := 1;
+        k2 := 2;
+        max_ec := DECK_SIZE - 1;
+
+        IF p_cur = P1 THEN
             act := ACTIVE_P1;
             IF ff = ACTIVE_P1 or ff = BENCH1_P1 or ff = BENCH2_P1 or ff = BENCH3_P1 THEN own_ok := TRUE ELSE own_ok := FALSE END;
             IF ff = BENCH1_P1 or ff = BENCH2_P1 or ff = BENCH3_P1 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
@@ -540,27 +606,33 @@ OPERATIONS
             IF ff = BENCH1_P2 or ff = BENCH2_P2 or ff = BENCH3_P2 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
         END;
 
-        valid := FALSE;
-        IF ii >= 1 & ii <= player_hand_len(current_turn) & own_ok = TRUE &
+        h_len := player_hand_len(p_cur);
+        d_len := player_deck_len(p_cur);
+        has_ff := has_pokemon(ff);
+        np_ff := newly_placed(ff);
+        ec := energy_count(ff);
+        f_hp := field_health(ff);
+
+        IF ii >= 1 & ii <= h_len & own_ok = TRUE &
            can_play = TRUE & game_ended = FALSE & phase = PLAYING THEN
-            cc := player_hand_arr(current_turn, ii);
+            cc := player_hand_arr(p_cur, ii);
             b_en <-- get_is_energy(cc);
             b_ba <-- get_is_basic(cc);
             b_ev <-- get_is_evolution(cc);
 
             IF b_en = TRUE THEN
                 /* apenas 1 energia por turno, em Pokemon presente */
-                IF has_pokemon(ff) = TRUE & energy_played = FALSE & energy_count(ff) < DECK_SIZE - 1 THEN
+                IF has_ff = TRUE & energy_played = FALSE & ec < max_ec THEN
                     valid := TRUE
                 END
             ELSIF b_ba = TRUE THEN
                 /* basico so vai para banco vazio */
-                IF bench_ok = TRUE & has_pokemon(ff) = FALSE THEN
+                IF bench_ok = TRUE & has_ff = FALSE THEN
                     valid := TRUE
                 END
             ELSIF b_ev = TRUE THEN
                 /* evolucao: Pokemon presente, nao recem-colocado e na linha certa */
-                IF has_pokemon(ff) = TRUE & newly_placed(ff) = FALSE THEN
+                IF has_ff = TRUE & np_ff = FALSE THEN
                     pk_f := field_pokemon(ff);
                     pre_c <-- get_pre_evolution(cc);
                     IF pk_f = pre_c THEN
@@ -569,175 +641,180 @@ OPERATIONS
                 END
             ELSIF cc = POTION THEN
                 /* pocao: 1 apoiador por turno, Pokemon presente e ferido */
-                IF supporter_played = FALSE & has_pokemon(ff) = TRUE THEN
+                IF supporter_played = FALSE & has_ff = TRUE THEN
                     pk_f := field_pokemon(ff);
                     hp_new <-- get_card_health(pk_f);
-                    IF field_health(ff) < hp_new THEN
+                    IF f_hp < hp_new THEN
                         valid := TRUE
                     END
                 END
             ELSE
                 /* professor research: 1 apoiador por turno, alvo = ativo, baralho nao vazio */
-                IF supporter_played = FALSE & ff = act & player_deck_len(current_turn) > 0 THEN
+                IF supporter_played = FALSE & ff = act & d_len > 0 THEN
                     valid := TRUE
                 END
             END
         END;
 
         IF valid = TRUE THEN
-        IF b_en = TRUE THEN
-            ec := energy_count(ff);
-            e_tp <-- get_card_energy_type(cc);
-            idx := ec + 1;
-            energy_arr(ff, idx) := e_tp;
-            energy_count(ff) := idx;
-            energy_played := TRUE;
+            IF b_en = TRUE THEN
+                ec := energy_count(ff);
+                e_tp <-- get_card_energy_type(cc);
+                idx := ec + 1;
+                energy_arr(ff, idx) := e_tp;
+                energy_count(ff) := idx;
+                energy_played := TRUE;
 
-            h_len := player_hand_len(current_turn);
-            kk := ii;
-            WHILE kk < h_len DO
-                idx := kk + 1;
-                next_c := player_hand_arr(current_turn, idx);
-                player_hand_arr(current_turn, kk) := next_c;
-                kk := kk + 1
-            INVARIANT
-                kk : ii..h_len
-            VARIANT
-                h_len - kk
-            END;
-            player_hand_len(current_turn) := h_len - 1
-
-        ELSIF b_ba = TRUE THEN
-            hp_new <-- get_card_health(cc);
-            has_pokemon(ff) := TRUE;
-            field_pokemon(ff) := cc;
-            field_health(ff) := hp_new;
-            newly_placed(ff) := TRUE;
-
-            h_len := player_hand_len(current_turn);
-            kk := ii;
-            WHILE kk < h_len DO
-                idx := kk + 1;
-                next_c := player_hand_arr(current_turn, idx);
-                player_hand_arr(current_turn, kk) := next_c;
-                kk := kk + 1
-            INVARIANT
-                kk : ii..h_len
-            VARIANT
-                h_len - kk
-            END;
-            player_hand_len(current_turn) := h_len - 1
-
-        ELSIF b_ev = TRUE THEN
-            pk_f := field_pokemon(ff);
-            hp_new <-- get_card_health(cc);
-            hp_old <-- get_card_health(pk_f);
-            hp_cur := field_health(ff);
-            hp_tmp := hp_new - hp_old;
-            field_health(ff) := hp_cur + hp_tmp;
-            field_pokemon(ff) := cc;
-            newly_placed(ff) := TRUE;
-
-            h_len := player_hand_len(current_turn);
-            kk := ii;
-            WHILE kk < h_len DO
-                idx := kk + 1;
-                next_c := player_hand_arr(current_turn, idx);
-                player_hand_arr(current_turn, kk) := next_c;
-                kk := kk + 1
-            INVARIANT
-                kk : ii..h_len
-            VARIANT
-                h_len - kk
-            END;
-            player_hand_len(current_turn) := h_len - 1
-
-        ELSIF cc = POTION THEN
-            pk_f := field_pokemon(ff);
-            hp_new <-- get_card_health(pk_f);
-            hp_cur := field_health(ff);
-            hp_tmp := hp_cur + 50;
-            IF hp_tmp < hp_new THEN
-                field_health(ff) := hp_tmp
-            ELSE
-                field_health(ff) := hp_new
-            END;
-            supporter_played := TRUE;
-
-            h_len := player_hand_len(current_turn);
-            kk := ii;
-            WHILE kk < h_len DO
-                idx := kk + 1;
-                next_c := player_hand_arr(current_turn, idx);
-                player_hand_arr(current_turn, kk) := next_c;
-                kk := kk + 1
-            INVARIANT
-                kk : ii..h_len
-            VARIANT
-                h_len - kk
-            END;
-            player_hand_len(current_turn) := h_len - 1
-
-        ELSE
-            h_len := player_hand_len(current_turn);
-            kk := ii;
-            WHILE kk < h_len DO
-                idx := kk + 1;
-                next_c := player_hand_arr(current_turn, idx);
-                player_hand_arr(current_turn, kk) := next_c;
-                kk := kk + 1
-            INVARIANT
-                kk : ii..h_len
-            VARIANT
-                h_len - kk
-            END;
-
-            d_len := player_deck_len(current_turn);
-            IF d_len >= 2 THEN
-                c1 := player_deck_arr(current_turn, 1);
-                c2 := player_deck_arr(current_turn, 2);
-                player_hand_arr(current_turn, h_len) := c1;
-                idx := h_len + 1;
-                player_hand_arr(current_turn, idx) := c2;
-
-                kk := 1;
-                lim := d_len - 2;
-                WHILE kk <= lim DO
-                    idx := kk + 2;
-                    next_c := player_deck_arr(current_turn, idx);
-                    player_deck_arr(current_turn, kk) := next_c;
+                h_len := player_hand_len(p_cur);
+                kk := ii;
+                WHILE kk < h_len DO
+                    idx := kk + 1;
+                    next_c := player_hand_arr(p_cur, idx);
+                    player_hand_arr(p_cur, kk) := next_c;
                     kk := kk + 1
                 INVARIANT
-                    kk : 1..(d_len - 1)
+                    kk : ii..h_len
                 VARIANT
-                    d_len - 1 - kk
+                    h_len - kk
                 END;
+                player_hand_len(p_cur) := h_len - 1
 
-                player_deck_len(current_turn) := d_len - 2;
-                player_hand_len(current_turn) := h_len + 1;
-                supporter_played := TRUE
+            ELSIF b_ba = TRUE THEN
+                hp_new <-- get_card_health(cc);
+                has_pokemon(ff) := TRUE;
+                field_pokemon(ff) := cc;
+                field_health(ff) := hp_new;
+                newly_placed(ff) := TRUE;
 
-            ELSIF d_len = 1 THEN
-                c1 := player_deck_arr(current_turn, 1);
-                player_hand_arr(current_turn, h_len) := c1;
-                player_deck_len(current_turn) := 0;
-                player_hand_len(current_turn) := h_len;
-                supporter_played := TRUE
+                h_len := player_hand_len(p_cur);
+                kk := ii;
+                WHILE kk < h_len DO
+                    idx := kk + 1;
+                    next_c := player_hand_arr(p_cur, idx);
+                    player_hand_arr(p_cur, kk) := next_c;
+                    kk := kk + 1
+                INVARIANT
+                    kk : ii..h_len
+                VARIANT
+                    h_len - kk
+                END;
+                player_hand_len(p_cur) := h_len - 1
+
+            ELSIF b_ev = TRUE THEN
+                pk_f := field_pokemon(ff);
+                hp_new <-- get_card_health(cc);
+                hp_old <-- get_card_health(pk_f);
+                hp_cur := field_health(ff);
+                hp_tmp := hp_new - hp_old;
+                field_health(ff) := hp_cur + hp_tmp;
+                field_pokemon(ff) := cc;
+                newly_placed(ff) := TRUE;
+
+                h_len := player_hand_len(p_cur);
+                kk := ii;
+                WHILE kk < h_len DO
+                    idx := kk + 1;
+                    next_c := player_hand_arr(p_cur, idx);
+                    player_hand_arr(p_cur, kk) := next_c;
+                    kk := kk + 1
+                INVARIANT
+                    kk : ii..h_len
+                VARIANT
+                    h_len - kk
+                END;
+                player_hand_len(p_cur) := h_len - 1
+
+            ELSIF cc = POTION THEN
+                pk_f := field_pokemon(ff);
+                hp_new <-- get_card_health(pk_f);
+                hp_cur := field_health(ff);
+                hp_tmp := hp_cur + 50;
+                IF hp_tmp < hp_new THEN
+                    field_health(ff) := hp_tmp
+                ELSE
+                    field_health(ff) := hp_new
+                END;
+                supporter_played := TRUE;
+
+                h_len := player_hand_len(p_cur);
+                kk := ii;
+                WHILE kk < h_len DO
+                    idx := kk + 1;
+                    next_c := player_hand_arr(p_cur, idx);
+                    player_hand_arr(p_cur, kk) := next_c;
+                    kk := kk + 1
+                INVARIANT
+                    kk : ii..h_len
+                VARIANT
+                    h_len - kk
+                END;
+                player_hand_len(p_cur) := h_len - 1
 
             ELSE
-                player_hand_len(current_turn) := h_len - 1;
-                supporter_played := TRUE
+                h_len := player_hand_len(p_cur);
+                kk := ii;
+                WHILE kk < h_len DO
+                    idx := kk + 1;
+                    next_c := player_hand_arr(p_cur, idx);
+                    player_hand_arr(p_cur, kk) := next_c;
+                    kk := kk + 1
+                INVARIANT
+                    kk : ii..h_len
+                VARIANT
+                    h_len - kk
+                END;
+
+                d_len := player_deck_len(p_cur);
+                IF d_len >= 2 THEN
+                    c1 := player_deck_arr(p_cur, k1);
+                    c2 := player_deck_arr(p_cur, k2);
+                    player_hand_arr(p_cur, h_len) := c1;
+                    idx := h_len + 1;
+                    player_hand_arr(p_cur, idx) := c2;
+
+                    kk := 1;
+                    lim := d_len - 2;
+                    WHILE kk <= lim DO
+                        idx := kk + 2;
+                        next_c := player_deck_arr(p_cur, idx);
+                        player_deck_arr(p_cur, kk) := next_c;
+                        kk := kk + 1
+                    INVARIANT
+                        kk : 1..(d_len - 1)
+                    VARIANT
+                        d_len - 1 - kk
+                    END;
+
+                    player_deck_len(p_cur) := d_len - 2;
+                    player_hand_len(p_cur) := h_len + 1;
+                    supporter_played := TRUE
+
+                ELSIF d_len = 1 THEN
+                    c1 := player_deck_arr(p_cur, k1);
+                    player_hand_arr(p_cur, h_len) := c1;
+                    player_deck_len(p_cur) := 0;
+                    player_hand_len(p_cur) := h_len;
+                    supporter_played := TRUE
+
+                ELSE
+                    player_hand_len(p_cur) := h_len - 1;
+                    supporter_played := TRUE
+                END
             END
         END
-      END
     END
     ;
 
     attack =
     /* PRE: can_play & game_ended = FALSE & phase = PLAYING & points(current_turn) < 3
             & os dois ativos presentes & energias DO TIPO do Pokemon >= ATTACK_COST */
-    VAR act, def, pk_act, pk_def, t_act, t_def, dmg, def_hp, pts, cost, cnt, kk, ecount, valid IN
-        IF current_turn = P1 THEN
+    VAR p_cur, act, def, pk_act, pk_def, t_act, t_def, e_item, dmg, def_hp, pts, pts_cur,
+        has_act, has_def, cost, cnt, kk, ecount, valid IN
+        p_cur := current_turn;
+        act := ACTIVE_P1;
+        def := ACTIVE_P2;
+        valid := FALSE;
+        IF p_cur = P1 THEN
             act := ACTIVE_P1;
             def := ACTIVE_P2
         ELSE
@@ -745,9 +822,12 @@ OPERATIONS
             def := ACTIVE_P1
         END;
 
-        valid := FALSE;
-        IF can_play = TRUE & game_ended = FALSE & phase = PLAYING & points(current_turn) < 3 &
-           has_pokemon(act) = TRUE & has_pokemon(def) = TRUE THEN
+        pts_cur := points(p_cur);
+        has_act := has_pokemon(act);
+        has_def := has_pokemon(def);
+
+        IF can_play = TRUE & game_ended = FALSE & phase = PLAYING & pts_cur < 3 &
+           has_act = TRUE & has_def = TRUE THEN
             pk_act := field_pokemon(act);
             t_act <-- get_card_type(pk_act);
             cost <-- get_card_retreat_cost(pk_act);   /* ATTACK_COST = RETREAT_COST no modelo */
@@ -755,7 +835,8 @@ OPERATIONS
             cnt := 0;
             kk := 1;
             WHILE kk <= ecount DO
-                IF energy_arr(act, kk) = t_act THEN
+                e_item := energy_arr(act, kk);
+                IF e_item = t_act THEN
                     cnt := cnt + 1
                 END;
                 kk := kk + 1
@@ -770,36 +851,38 @@ OPERATIONS
         END;
 
         IF valid = TRUE THEN
-        pk_act := field_pokemon(act);
-        pk_def := field_pokemon(def);
-        t_act <-- get_card_type(pk_act);
-        t_def <-- get_card_type(pk_def);
-        dmg <-- get_card_damage(pk_act);
+            pk_act := field_pokemon(act);
+            pk_def := field_pokemon(def);
+            t_act <-- get_card_type(pk_act);
+            t_def <-- get_card_type(pk_def);
+            dmg <-- get_card_damage(pk_act);
 
-        IF (t_def = FIRE & t_act = WATER) or (t_def = WATER & t_act = GRASS) or (t_def = GRASS & t_act = FIRE) THEN
-            dmg := dmg * 2
-        END;
+            IF (t_def = FIRE & t_act = WATER) or (t_def = WATER & t_act = GRASS) or (t_def = GRASS & t_act = FIRE) THEN
+                dmg := dmg * 2
+            END;
 
-        can_play := FALSE;
-        def_hp := field_health(def);
-        IF dmg >= def_hp THEN
-            has_pokemon(def) := FALSE;
-            field_health(def) := 0;
-            energy_count(def) := 0;
-            newly_placed(def) := FALSE;
-            pts := points(current_turn);
-            points(current_turn) := pts + 1
-        ELSE
-            field_health(def) := def_hp - dmg
+            can_play := FALSE;
+            def_hp := field_health(def);
+            IF dmg >= def_hp THEN
+                has_pokemon(def) := FALSE;
+                field_health(def) := 0;
+                energy_count(def) := 0;
+                newly_placed(def) := FALSE;
+                pts := points(p_cur);
+                points(p_cur) := pts + 1
+            ELSE
+                field_health(def) := def_hp - dmg
+            END
         END
-      END
     END
     ;
 
     retreat(ff) =
     /* PRE: ff e banco do jogador da vez com Pokemon & ativo presente & can_play & retreated = FALSE
             & game_ended = FALSE & phase = PLAYING & energias do ativo >= RETREAT_COST */
-    VAR act, bench_ok, pk_act, pk_ff, cost, tp, th, tn, tc, ec_ff, kk, lim, ea, eb IN
+    VAR act, bench_ok, has_act, has_ff, ec_act, pk_act, pk_ff, cost, tp, th, tn, tc, ec_ff, kk, lim, ea, eb IN
+        act := ACTIVE_P1;
+        bench_ok := FALSE;
         IF current_turn = P1 THEN
             act := ACTIVE_P1;
             IF ff = BENCH1_P1 or ff = BENCH2_P1 or ff = BENCH3_P1 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
@@ -808,45 +891,49 @@ OPERATIONS
             IF ff = BENCH1_P2 or ff = BENCH2_P2 or ff = BENCH3_P2 THEN bench_ok := TRUE ELSE bench_ok := FALSE END
         END;
 
-        IF bench_ok = TRUE & has_pokemon(act) = TRUE & has_pokemon(ff) = TRUE &
+        has_act := has_pokemon(act);
+        has_ff := has_pokemon(ff);
+
+        IF bench_ok = TRUE & has_act = TRUE & has_ff = TRUE &
            can_play = TRUE & game_ended = FALSE & retreated = FALSE & phase = PLAYING THEN
             pk_act := field_pokemon(act);
             cost <-- get_card_retreat_cost(pk_act);
-            IF energy_count(act) >= cost THEN
-        pk_ff := field_pokemon(ff);
-        retreated := TRUE;
+            ec_act := energy_count(act);
+            IF ec_act >= cost THEN
+                pk_ff := field_pokemon(ff);
+                retreated := TRUE;
 
-        tp := pk_act;
-        field_pokemon(act) := pk_ff;
-        field_pokemon(ff) := tp;
+                tp := pk_act;
+                field_pokemon(act) := pk_ff;
+                field_pokemon(ff) := tp;
 
-        th := field_health(act);
-        field_health(act) := field_health(ff);
-        field_health(ff) := th;
+                th := field_health(act);
+                field_health(act) := field_health(ff);
+                field_health(ff) := th;
 
-        tn := newly_placed(act);
-        newly_placed(act) := newly_placed(ff);
-        newly_placed(ff) := tn;
+                tn := newly_placed(act);
+                newly_placed(act) := newly_placed(ff);
+                newly_placed(ff) := tn;
 
-        tc := energy_count(act);
-        ec_ff := energy_count(ff);
-        energy_count(act) := ec_ff;
-        energy_count(ff) := tc - cost;
+                tc := energy_count(act);
+                ec_ff := energy_count(ff);
+                energy_count(act) := ec_ff;
+                energy_count(ff) := tc - cost;
 
-        kk := 1;
-        lim := DECK_SIZE - 1;
-        WHILE kk <= lim DO
-            ea := energy_arr(act, kk);
-            eb := energy_arr(ff, kk);
-            energy_arr(act, kk) := eb;
-            energy_arr(ff, kk) := ea;
-            kk := kk + 1
-        INVARIANT
-            kk : 1..DECK_SIZE
-        VARIANT
-            DECK_SIZE - kk
+                kk := 1;
+                lim := DECK_SIZE - 1;
+                WHILE kk <= lim DO
+                    ea := energy_arr(act, kk);
+                    eb := energy_arr(ff, kk);
+                    energy_arr(act, kk) := eb;
+                    energy_arr(ff, kk) := ea;
+                    kk := kk + 1
+                INVARIANT
+                    kk : 1..DECK_SIZE
+                VARIANT
+                    DECK_SIZE - kk
+                END
+            END
         END
-        END
-      END
     END
 END
